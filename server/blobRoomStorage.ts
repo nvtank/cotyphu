@@ -1,5 +1,5 @@
 import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
-import type { RoomStorage, SharedRoom } from "./distributedRooms";
+import type { RoomStorage, SharedRoom } from "./distributedRooms.js";
 
 const PREFIX = "noel-monopoly/v1/";
 const ROOM_LIFETIME = 24 * 60 * 60 * 1000;

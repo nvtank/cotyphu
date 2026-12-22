@@ -1,5 +1,5 @@
-import { attachDistributedRooms, attachSharedRooms } from "./distributedRooms";
-import { BlobRoomStorage } from "./blobRoomStorage";
+import { attachDistributedRooms, attachSharedRooms } from "./distributedRooms.js";
+import { BlobRoomStorage } from "./blobRoomStorage.js";
 import type { Server, IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -8,7 +8,7 @@ import {
   createGameStore,
   type CharacterId,
   type GameState,
-} from "../src/store/gameStore";
+} from "../src/store/gameStore.js";
 
 type Accessory =
   | "none"

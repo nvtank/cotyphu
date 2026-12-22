@@ -1,7 +1,7 @@
 import { create, type StateCreator } from "zustand";
 import { createStore } from "zustand/vanilla";
-import { BOARD } from "../data/vietnamBoard";
-import { rollFairDice, fairDie, type DiceLogEntry } from "../utils/fairDice";
+import { BOARD } from "../data/vietnamBoard.js";
+import { rollFairDice, fairDie, type DiceLogEntry } from "../utils/fairDice.js";
 export type CharacterId = "santa" | "penguin" | "bear" | "reindeer";
 export type Phase =
   | "lobby"

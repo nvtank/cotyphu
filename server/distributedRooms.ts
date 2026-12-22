@@ -6,7 +6,7 @@ import {
   createGameStore,
   type CharacterId,
   type GameState,
-} from "../src/store/gameStore";
+} from "../src/store/gameStore.js";
 
 type Accessory =
   | "none"
