@@ -7,7 +7,9 @@ npm install
 npm run dev
 ```
 
-Mở địa chỉ localhost do Vite in ra. Chọn **Ván mới** để bắt đầu ván chung máy hoặc **Sảnh online** để tạo phòng và sao chép liên kết mời. Mỗi người chọn một chibi, phụ kiện và bấm sẵn sàng. Máy chủ chỉ nhận lệnh bắt đầu từ chủ phòng khi cả 4 người đã sẵn sàng.
+Mở địa chỉ localhost do Vite in ra. Mở menu **⋯** rồi chọn **Ván mới** để bắt đầu ván chung máy hoặc **Sảnh online** để tạo phòng và sao chép liên kết mời. Mỗi người chọn một chibi, phụ kiện và bấm sẵn sàng. Máy chủ chỉ nhận lệnh bắt đầu từ chủ phòng khi cả 4 người đã sẵn sàng.
+
+Sảnh toàn màn hình hiển thị cả bốn nhân vật 3D. Kéo để xoay nhân vật. Chạm vào một ô trên bàn cờ để xem thẻ thành phố, giá mua, giá thuê và quyền lợi. Cạnh mỗi người chơi, một đồng vàng biểu thị mỗi 100K tiền mặt, làm tròn lên và hiển thị tối đa 30 đồng. Thẻ luôn ghi số dư chính xác.
 
 Chat hỗ trợ tin nhắn chữ và ghi âm bằng mic tối đa 30 giây, có thể phát lại trong phòng. Mic cần HTTPS hoặc localhost và quyền truy cập từ trình duyệt. Khi âm thanh được bật, game tổng hợp nhạc và hiệu ứng bằng Web Audio API.
 

@@ -30,7 +30,7 @@
   margin: 0 0 11px;
 }
 .welcome-wish {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 19px;
   line-height: 1.6;
   margin: 0;

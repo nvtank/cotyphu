@@ -8,7 +8,6 @@
   --paper: #fffdf4;
   background: #123d33;
   color: #20483a;
-  font-family: "Segoe UI", Inter, system-ui, sans-serif;
 }
 .app {
   grid-template-rows: 82px minmax(0, 1fr) 64px;
@@ -345,7 +344,7 @@
   color: #3b674a;
 }
 .action-title strong {
-  font-family: Georgia, serif;
+  font-family: var(--font-display);
   font-size: 21px;
   font-weight: 500;
   line-height: 1.1;
@@ -385,7 +384,7 @@
   left: clamp(26px, 3.4vw, 60px);
 }
 .tile-inspector strong {
-  font-family: Georgia, serif;
+  font-family: var(--font-display);
   font-size: 20px;
   font-weight: 500;
   margin: 8px 0;
@@ -1246,194 +1245,6 @@
 .modal .welcome-continue svg {
   width: 16px;
 }
-.modal .room-lobby {
-  padding-top: 8px;
-  color: #345a3f;
-}
-.modal .room-intro-icon {
-  width: 61px;
-  height: 61px;
-  background: #e3ead5;
-  border: 1px solid #ced9bb;
-  border-radius: 50%;
-  color: #426a44;
-  box-shadow: 0 0 0 6px #ebefdf;
-}
-.modal .room-lobby > h3 {
-  font:
-    500 25px/1.2 Georgia,
-    serif;
-  letter-spacing: -0.035em;
-  color: #2e573b;
-  margin-top: 20px;
-}
-.modal .room-lobby > p {
-  font-size: 11px;
-  color: #859274;
-  line-height: 1.8;
-  margin: 12px 0 22px;
-}
-.modal .room-field {
-  font-size: 10px;
-  font-weight: 600;
-  color: #71826a;
-  gap: 6px;
-}
-.modal .room-field input,
-.modal .room-field select,
-.modal .room-join input {
-  border-color: #d4ddc5;
-  border-radius: 8px;
-  background: #fffdf4;
-  color: #32553c;
-  font-size: 12px;
-  height: 41px;
-}
-.modal .room-primary {
-  background: linear-gradient(#315f42, #254b35);
-  border: 1px solid #234b32;
-  border-radius: 8px;
-  font-size: 11px;
-  min-height: 42px;
-  box-shadow:
-    0 3px 0 #173924,
-    0 6px 14px #23422c10;
-  color: #fff5d7;
-}
-.modal .room-secondary {
-  border-radius: 8px;
-  font-size: 11px;
-  border-color: #c7d4b7;
-  background: #e6ecd9;
-  color: #45613f;
-  min-height: 42px;
-}
-.modal .room-join button,
-.modal .room-copy {
-  background: #ecebd7;
-  border-color: #d8d4b2;
-  border-radius: 8px;
-  color: #6b6b3c;
-  font-size: 10px;
-}
-.modal .room-divider {
-  font-size: 9px;
-  color: #8e9c7e;
-  gap: 10px;
-  margin: 23px 0;
-}
-.modal .room-divider:before,
-.modal .room-divider:after {
-  background: #dbe2cd;
-}
-.modal .room-heading {
-  margin-bottom: 15px;
-}
-.modal .room-eyebrow {
-  font-size: 8px;
-  letter-spacing: 0.22em;
-  color: #8b9778;
-}
-.modal .room-heading h3 {
-  font-family: Georgia, serif;
-  font-weight: 500;
-  font-size: 29px;
-  letter-spacing: 4px;
-  color: #315b3c;
-}
-.modal .room-seat {
-  border-color: #dde4cf;
-  background: #fffdf3;
-  border-radius: 10px;
-  padding: 12px 10px;
-  box-shadow: 0 2px 5px #53633b06;
-}
-.modal .room-seat-self {
-  background: #e9efdc;
-  border-color: #9fb48b;
-}
-.modal .room-seat-empty {
-  background: #efefdf;
-  border-color: #d5dec4;
-  box-shadow: none;
-}
-.modal .room-seat-empty .room-seat-avatar {
-  background: #e1e7d1;
-  color: #96aa7e;
-  border-radius: 9px;
-}
-.modal .room-seat strong {
-  font-size: 11px;
-  color: #3d5d3d;
-}
-.modal
-  .room-seat
-  span:not(.room-seat-avatar):not(.room-ready-mark):not(.room-waiting-dot) {
-  color: #8a987a;
-  font-size: 8px;
-}
-.modal .room-ready-mark {
-  background: #d8e5c9;
-  color: #63834d;
-}
-.modal .room-customize {
-  padding-top: 17px;
-  margin-top: 18px;
-  border-color: #dce2cc;
-  gap: 15px;
-}
-.modal .room-model {
-  border: 1px solid #d1dcc2;
-  border-radius: 12px;
-  box-shadow: inset 0 0 20px #fff5;
-  min-height: 210px;
-}
-.modal .room-model > span {
-  font-size: 9px;
-  color: #5c7850;
-  bottom: 13px;
-}
-.modal .room-customize-fields input,
-.modal .room-customize-fields select {
-  font-size: 10px;
-  height: 35px;
-}
-.modal .room-character-label {
-  font-size: 9px;
-  color: #77876a;
-}
-.modal .room-characters button {
-  border-color: #d7dfc9;
-  background: #fffdf2;
-  border-radius: 8px;
-}
-.modal .room-characters button.selected {
-  background: #dfebcc;
-  border-color: #7d985e;
-  box-shadow: inset 0 0 0 1px #7d985e;
-}
-.modal .room-status {
-  background: #e9edda;
-  border-radius: 20px;
-  min-height: 28px;
-  margin: 18px auto 14px;
-  font-size: 10px;
-  width: max-content;
-  padding: 0 12px;
-  color: #738761;
-}
-.modal .room-lobby .room-bottom-note {
-  font-size: 9px;
-  margin: 13px 0 0;
-  color: #8c987c;
-}
-.modal .room-actions {
-  gap: 10px;
-}
-.modal .room-copy-fallback {
-  color: #718265;
-  font-size: 10px;
-}
 @media (max-width: 780px) {
   .hero-mark {
     width: 29px;
@@ -1504,29 +1315,6 @@
   .modal .welcome-instructions {
     gap: 14px;
     padding: 18px 0;
-  }
-  .modal .room-seat {
-    padding: 10px 7px;
-  }
-  .modal .room-seat strong {
-    font-size: 10px;
-  }
-  .modal .room-lobby > h3 {
-    font-size: 23px;
-  }
-  .modal .room-customize {
-    gap: 12px;
-  }
-  .modal .room-model {
-    min-height: 207px;
-  }
-  .modal .room-field input,
-  .modal .room-field select {
-    font-size: 11px;
-  }
-  .modal .room-customize-fields input,
-  .modal .room-customize-fields select {
-    font-size: 10px;
   }
 }
 .arena-heading .stage-topline {

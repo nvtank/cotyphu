@@ -1,22 +1,24 @@
-import { useState } from "react";
+import { FairyLights } from "./FairyLights";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
+  ArrowLeft,
   Check,
   CheckCheck,
-  Copy,
   Crown,
+  Copy,
   Link,
-  LoaderCircle,
   Plus,
-  Sparkles,
+  Snowflake,
   Users,
+  Play,
+  ChevronDown,
+  Pencil,
+  Rotate3D,
 } from "lucide-react";
-import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
-import { LobbyDecor } from "./LobbyDecor";
-import { ChibiModel } from "../scene/ChibiCharacters";
-import { characterColors, characterIcons, characterNames } from "./Players";
+import { WinterVillage } from "./WinterVillage";
+import { LobbyStage } from "../scene/LobbyStage";
+import { characterNames, CharacterPortrait } from "./Players";
 import type { CharacterId } from "../../store/gameStore";
-import "./RoomLobby.css";
 
 export interface OnlineRoom {
   code: string;
@@ -37,6 +39,9 @@ interface RoomLobbyProps {
   selfId: string | null;
   send: (message: Record<string, unknown>) => void;
   inviteCode: string;
+  close: () => void;
+  status: string;
+  children: ReactNode;
 }
 const accessories = [
   ["none", "Không phụ kiện"],
@@ -50,17 +55,51 @@ const accessories = [
   ["crown", "👑 Vương miện"],
 ];
 const characters = Object.keys(characterNames) as CharacterId[];
+const colors = ["#e54050", "#299adc", "#15a77b", "#e29232"];
 
-export function RoomLobby({ room, selfId, send, inviteCode }: RoomLobbyProps) {
+export function RoomLobby({
+  room,
+  selfId,
+  send,
+  inviteCode,
+  status,
+  close,
+  children,
+}: RoomLobbyProps) {
   const [name, setName] = useState("");
   const [code, setCode] = useState(inviteCode);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const self = room?.players.find((player) => player.id === selfId);
   const isHost = !!room && room.hostId === selfId;
-  const canStart =
-    room?.players.length === 4 &&
-    room.players.every((player) => player.ready && player.connected !== false);
+  const ready =
+    room?.players.filter((p) => p.ready && p.connected !== false).length ?? 0;
+  const inGame = room?.phase === "game";
+  const canStart = ready === 4 && !inGame;
+  const available = characters.filter(
+    (id) => !room?.players.some((p) => p.character === id),
+  );
+  const seats = characters.map((id, index) => {
+    const player = room?.players[index];
+    return {
+      player,
+      character:
+        player?.character ??
+        available[index - (room?.players.length ?? 0)] ??
+        id,
+      accessory: player?.accessory ?? "none",
+      self: player?.id === selfId,
+      color: colors[index],
+    };
+  });
+
+  useEffect(() => {
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") close();
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [close]);
 
   async function copyInvite() {
     if (!room) return;
@@ -76,251 +115,262 @@ export function RoomLobby({ room, selfId, send, inviteCode }: RoomLobbyProps) {
     }
   }
 
-  if (!room)
-    return (
-      <section className="room-lobby">
-        <LobbyDecor />
-        <div className="room-intro-icon">
-          <Users size={30} />
-          <Sparkles size={16} />
-        </div>
-        <h3>Giáng Sinh vui hơn khi có bạn</h3>
-        <p>Tạo phòng riêng, gửi lời mời và cùng nhau khám phá Việt Nam.</p>
-        <label className="room-field">
-          Tên của bạn
-          <input
-            maxLength={24}
-            autoComplete="nickname"
-            value={name}
-            placeholder="Nhập tên để cùng chơi"
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
-        <button
-          className="room-primary"
-          disabled={!name.trim()}
-          onClick={() => send({ type: "create", name: name.trim() })}
-        >
-          <Plus size={18} />
-          Tạo phòng 4 người
-        </button>
-        <div className="room-divider">
-          <span>hoặc tham gia cùng bạn bè</span>
-        </div>
-        <form
-          className="room-join"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (name.trim() && code.trim())
-              send({
-                type: "join",
-                name: name.trim(),
-                code: code.trim().toUpperCase(),
-              });
-          }}
-        >
-          <input
-            aria-label="Mã phòng"
-            placeholder="MÃ PHÒNG"
-            value={code}
-            maxLength={12}
-            onChange={(event) => setCode(event.target.value.toUpperCase())}
-          />
-          <button type="submit" disabled={!name.trim() || !code.trim()}>
-            <Link size={17} />
-            Vào phòng
-          </button>
-        </form>
-      </section>
-    );
-
   return (
-    <section className="room-lobby">
-      <div className="room-heading">
-        <div>
-          <span className="room-eyebrow">PHÒNG BẠN BÈ</span>
-          <h3>{room.code}</h3>
+    <main
+      className={`room-lobby ${room ? "joined" : "entry"}`}
+      aria-label="Sảnh chờ Giáng Sinh"
+    >
+      <WinterVillage />
+      <FairyLights />
+      <div className="lobby-content">
+        <div className="lobby-tools">
+          <button className="lobby-back" onClick={close}>
+            <ArrowLeft size={18} /> Bàn cờ
+          </button>
+          {room && (
+            <div className="lobby-invite">
+              <span>
+                Mã phòng <b>{room.code}</b>
+              </span>
+              <button onClick={copyInvite}>
+                {copied ? <CheckCheck size={16} /> : <Copy size={16} />}{" "}
+                {copied ? "Đã sao chép" : "Mời bạn bè"}
+              </button>
+            </div>
+          )}
         </div>
-        <button className="room-copy" onClick={copyInvite}>
-          {copied ? <CheckCheck size={17} /> : <Copy size={17} />}{" "}
-          {copied ? "Đã sao chép" : "Mời bạn bè"}
-        </button>
-      </div>
-      {copyError && (
-        <div className="room-copy-fallback">
-          Sao chép liên kết để mời bạn
+        {copyError && (
           <input
             readOnly
+            className="copy-fallback"
             aria-label="Liên kết mời"
-            value={`${window.location.origin}${window.location.pathname}?room=${room.code}`}
-            onFocus={(event) => event.target.select()}
+            value={window.location.href}
+            onFocus={(e) => e.target.select()}
           />
-        </div>
-      )}
-      <LobbyDecor />
-      <div className="room-seats">
-        {Array.from({ length: 4 }, (_, index) => {
-          const player = room.players[index];
-          return player ? (
-            <article
-              key={player.id}
-              className={`room-seat ${player.id === selfId ? "room-seat-self" : ""} ${player.ready ? "room-seat-ready" : ""}`}
-            >
-              <span
-                className="room-seat-avatar"
-                style={{ background: characterColors[player.character] }}
-              >
-                {characterIcons[player.character]}
-              </span>
-              <div className="room-seat-name">
-                <strong>
-                  {player.name}
-                  {player.id === selfId && <small> (bạn)</small>}
-                </strong>
-                <span>
-                  {player.id === room.hostId && <Crown size={12} />}{" "}
-                  {player.id === room.hostId
-                    ? "Chủ phòng"
-                    : characterNames[player.character]}
-                </span>
-              </div>
-              {player.ready ? (
-                <span className="room-ready-mark" title="Đã sẵn sàng">
-                  <Check size={16} />
-                </span>
-              ) : (
-                <span className="room-waiting-dot" title="Đang chọn nhân vật" />
-              )}
-            </article>
-          ) : (
-            <article
-              className="room-seat room-seat-empty"
-              key={`empty-${index}`}
-            >
-              <span className="room-seat-avatar">
-                <Plus size={19} />
-              </span>
-              <div>
-                <strong>Chờ bạn tham gia</strong>
-                <span>Gửi liên kết mời để cùng chơi</span>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-      {self && (
-        <div className="room-customize">
-          <div
-            className="room-model"
-            style={{ background: characterColors[self.character] }}
-          >
-            <Canvas
-              camera={{ position: [2.5, 1.5, 3.2], fov: 36 }}
-              fallback={
-                <div className="room-model-fallback">
-                  {characterIcons[self.character]}
+        )}
+        {status && (
+          <p className="lobby-status" role="status">
+            {status}
+          </p>
+        )}
+        <div className="lobby-main">
+          <section className="lobby-stage">
+            <div className="lobby-title">
+              <p>
+                <Snowflake size={15} /> Cờ Tỷ Phú Việt Nam{" "}
+                <Snowflake size={15} />
+              </p>
+              <h1>
+                {inGame ? "Phòng" : "Sảnh chờ"} <em>Giáng Sinh</em>
+              </h1>
+              {inGame ? (
+                <div className="lobby-ready">Ván chơi đang diễn ra</div>
+              ) : room ? (
+                <div className="lobby-ready" aria-live="polite">
+                  <Users size={17} /> {ready}/4 người đã sẵn sàng
+                  <div aria-hidden="true">
+                    {seats.map(({ player }, i) => (
+                      <i
+                        key={i}
+                        className={
+                          player?.ready && player.connected !== false
+                            ? "ready"
+                            : ""
+                        }
+                      />
+                    ))}
+                  </div>
                 </div>
-              }
-            >
-              <ambientLight intensity={2} />
-              <directionalLight position={[2, 5, 2]} intensity={3} />
-              <ChibiModel kind={self.character} accessory={self.accessory} />
-              <OrbitControls
-                target={[0, 0.65, 0]}
-                autoRotate
-                autoRotateSpeed={1.6}
-                enableZoom={false}
-                enablePan={false}
-              />
-            </Canvas>
-            <span>
-              {accessories.find(([id]) => id === self.accessory)?.[1] ||
-                characterNames[self.character]}
-            </span>
-          </div>
-          <div className="room-customize-fields">
-            <label className="room-field">
-              Tên hiển thị
-              <input
-                key={self.id}
-                maxLength={24}
-                defaultValue={self.name}
-                onBlur={(event) => {
-                  const next = event.target.value.trim();
-                  if (next && next !== self.name)
-                    send({ type: "profile", name: next });
-                  else event.target.value = self.name;
-                }}
-              />
-            </label>
-            <div className="room-character-label">Chọn nhân vật</div>
-            <div className="room-characters">
-              {characters.map((character) => (
-                <button
-                  key={character}
-                  aria-label={characterNames[character]}
-                  title={characterNames[character]}
-                  aria-pressed={self.character === character}
-                  className={self.character === character ? "selected" : ""}
-                  onClick={() => send({ type: "profile", character })}
-                >
-                  {characterIcons[character]}
-                </button>
-              ))}
+              ) : (
+                <div className="lobby-ready">
+                  <Rotate3D size={18} /> Kéo để xoay nhân vật
+                </div>
+              )}
             </div>
-            <label className="room-field">
-              Phụ kiện
-              <select
-                value={self.accessory}
-                onChange={(event) =>
-                  send({ type: "profile", accessory: event.target.value })
-                }
+            <div className="lobby-models">
+              <LobbyStage seats={seats} />
+              <div className="lobby-captions">
+                {seats.map(
+                  ({ player, character, self: mine, color }, index) => (
+                    <div
+                      key={index}
+                      className={`lobby-label ${mine ? "mine" : ""}`}
+                      style={{ "--seat": color } as CSSProperties}
+                    >
+                      {player ? (
+                        <>
+                          <b>
+                            {room?.hostId === player.id && (
+                              <Crown aria-label="Chủ phòng" size={16} />
+                            )}
+                            <span>{player.name}</span>
+                            {mine && <small>Bạn</small>}
+                          </b>
+                          <p
+                            className={
+                              player.ready && player.connected !== false
+                                ? "ready"
+                                : ""
+                            }
+                          >
+                            {player.connected === false ? (
+                              "Mất kết nối"
+                            ) : player.ready ? (
+                              <>
+                                <Check size={14} /> Sẵn sàng
+                              </>
+                            ) : (
+                              "Đang chọn"
+                            )}
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <b>{characterNames[character]}</b>
+                          {room && <p>Chờ người chơi</p>}
+                        </>
+                      )}
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+            {self && room && !inGame && (
+              <div className="lobby-config">
+                <div className="lobby-profile">
+                  <label>
+                    Tên hiển thị
+                    <div className="lobby-field">
+                      <input
+                        key={self.id}
+                        maxLength={24}
+                        defaultValue={self.name}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") e.currentTarget.blur();
+                        }}
+                        onBlur={(event) => {
+                          const next = event.target.value.trim();
+                          if (next && next !== self.name)
+                            send({ type: "profile", name: next });
+                          else event.target.value = self.name;
+                        }}
+                      />
+                      <Pencil size={15} />
+                    </div>
+                  </label>
+                  <div className="lobby-picker">
+                    Nhân vật
+                    <div>
+                      {characters.map((character) => (
+                        <button
+                          key={character}
+                          aria-label={characterNames[character]}
+                          title={characterNames[character]}
+                          aria-pressed={self.character === character}
+                          onClick={() => {
+                            if (character !== self.character)
+                              send({ type: "profile", character });
+                          }}
+                        >
+                          <CharacterPortrait character={character} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <label>
+                    Phụ kiện
+                    <div className="lobby-field">
+                      <select
+                        value={self.accessory}
+                        onChange={(e) =>
+                          send({ type: "profile", accessory: e.target.value })
+                        }
+                      >
+                        {accessories.map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown size={16} />
+                    </div>
+                  </label>
+                </div>
+                <div className="lobby-actions">
+                  <button
+                    className={self.ready ? "lobby-back" : "lobby-primary"}
+                    onClick={() => send({ type: "ready", ready: !self.ready })}
+                  >
+                    <Check size={18} />{" "}
+                    {self.ready ? "Hủy sẵn sàng" : "Tôi đã sẵn sàng"}
+                  </button>
+                  {isHost && (
+                    <button
+                      className="lobby-primary"
+                      disabled={!canStart}
+                      onClick={() => send({ type: "start" })}
+                    >
+                      <Play size={16} fill="currentColor" /> Bắt đầu ván chơi
+                    </button>
+                  )}
+                  {!isHost && (
+                    <span>Chủ phòng bắt đầu khi đủ 4 người sẵn sàng.</span>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+          {room ? (
+            children
+          ) : (
+            <section className="lobby-entry">
+              <h2>
+                <Users size={22} /> Chơi cùng bạn bè
+              </h2>
+              <label>
+                Tên của bạn
+                <input
+                  maxLength={24}
+                  autoComplete="nickname"
+                  value={name}
+                  placeholder="Nhập tên hiển thị"
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+              <button
+                className="lobby-primary"
+                disabled={!name.trim()}
+                onClick={() => send({ type: "create", name: name.trim() })}
               >
-                {accessories.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+                <Plus size={18} /> Tạo phòng 4 người
+              </button>
+              <div className="lobby-or">hoặc</div>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (name.trim() && code.trim())
+                    send({
+                      type: "join",
+                      name: name.trim(),
+                      code: code.trim().toUpperCase(),
+                    });
+                }}
+              >
+                <input
+                  aria-label="Mã phòng"
+                  placeholder="Mã phòng"
+                  value={code}
+                  maxLength={12}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                />
+                <button disabled={!name.trim() || !code.trim()}>
+                  <Link size={16} /> Vào phòng
+                </button>
+              </form>
+            </section>
+          )}
         </div>
-      )}
-      <div className="room-status">
-        <span className="room-status-dot" />
-        {room.players.filter((player) => player.ready).length}/4 người đã sẵn
-        sàng
       </div>
-      <div className="room-actions">
-        <button
-          className={self?.ready ? "room-secondary" : "room-primary"}
-          disabled={!self || room.phase !== "lobby"}
-          onClick={() => send({ type: "ready", ready: !self?.ready })}
-        >
-          <Check size={18} />
-          {self?.ready ? "Hủy sẵn sàng" : "Tôi đã sẵn sàng"}
-        </button>
-        {isHost && (
-          <button
-            className="room-primary"
-            disabled={!canStart || room.phase !== "lobby"}
-            onClick={() => send({ type: "start" })}
-          >
-            <Sparkles size={18} />
-            Bắt đầu ván chơi
-          </button>
-        )}
-      </div>
-      <p className="room-bottom-note">
-        {isHost ? (
-          "Đủ 4 người sẵn sàng, chủ phòng có thể bắt đầu."
-        ) : (
-          <>
-            <LoaderCircle size={13} />
-            Chủ phòng sẽ bắt đầu khi cả 4 người đã sẵn sàng.
-          </>
-        )}
-      </p>
-    </section>
+    </main>
   );
 }

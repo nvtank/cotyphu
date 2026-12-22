@@ -3,10 +3,11 @@ import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { BOARD, positionForTile } from "../../data/vietnamBoard";
 
+import { drawCityArtwork } from "../../utils/cityArtwork";
+import { drawSpecialIcon } from "../../utils/specialIcon";
+import { drawVietnamMap } from "../../utils/vietnamMap";
+
 const gold = "#e8b952";
-const tileNames = BOARD.map((tile) => tile.name);
-const prices = BOARD.map((tile) => tile.price);
-const bands = BOARD.map((tile) => tile.color);
 
 function boardPosition(index: number): [number, number, number] {
   const [x, , z] = positionForTile(index);
@@ -21,8 +22,8 @@ function getWarmGlowTexture() {
     const context = canvas.getContext("2d")!;
     const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
     gradient.addColorStop(0, "rgba(255,248,211,1)");
-    gradient.addColorStop(.14, "rgba(255,225,150,.8)");
-    gradient.addColorStop(.4, "rgba(255,176,65,.25)");
+    gradient.addColorStop(0.14, "rgba(255,225,150,.8)");
+    gradient.addColorStop(0.4, "rgba(255,176,65,.25)");
     gradient.addColorStop(1, "rgba(255,153,30,0)");
     context.fillStyle = gradient;
     context.fillRect(0, 0, 64, 64);
@@ -32,57 +33,128 @@ function getWarmGlowTexture() {
   return warmGlowTexture;
 }
 
-function GoldenGlows({ positions, size = .4 }: { positions: number[]; size?: number }) {
+function GoldenGlows({
+  positions,
+  size = 0.4,
+}: {
+  positions: number[];
+  size?: number;
+}) {
   const coordinates = useMemo(() => new Float32Array(positions), [positions]);
-  return <points renderOrder={3}>
-    <bufferGeometry><bufferAttribute attach="attributes-position" args={[coordinates, 3]}/></bufferGeometry>
-    <pointsMaterial map={getWarmGlowTexture()} size={size} transparent opacity={.9} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false}/>
-  </points>;
+  return (
+    <points renderOrder={3}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[coordinates, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        map={getWarmGlowTexture()}
+        size={size}
+        transparent
+        opacity={0.9}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        toneMapped={false}
+      />
+    </points>
+  );
 }
 
-function WarmPool({position, scale=1}: {position:[number,number,number];scale?:number}) {
-  return <mesh position={position} rotation={[-Math.PI/2,0,0]} scale={scale} renderOrder={2}>
-    <planeGeometry args={[2.4,2.4]}/>
-    <meshBasicMaterial map={getWarmGlowTexture()} transparent opacity={.23} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false}/>
-  </mesh>;
+function WarmPool({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number];
+  scale?: number;
+}) {
+  return (
+    <mesh
+      position={position}
+      rotation={[-Math.PI / 2, 0, 0]}
+      scale={scale}
+      renderOrder={2}
+    >
+      <planeGeometry args={[2.4, 2.4]} />
+      <meshBasicMaterial
+        map={getWarmGlowTexture()}
+        transparent
+        opacity={0.23}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        toneMapped={false}
+      />
+    </mesh>
+  );
 }
 
 function PerimeterCable() {
-  const geometry=useMemo(()=>{
-    const points: THREE.Vector3[]=[];
-    for(let side=0;side<4;side++) {
-      for(let i=0;i<16;i++) {
-        const n=-6.14+i*12.28/16;
-        const y=.38-Math.sin(i/16*Math.PI)*.045;
-        if(side===0) points.push(new THREE.Vector3(n,y,6.14));
-        else if(side===1) points.push(new THREE.Vector3(6.14,y,-n));
-        else if(side===2) points.push(new THREE.Vector3(-n,y,-6.14));
-        else points.push(new THREE.Vector3(-6.14,y,n));
+  const geometry = useMemo(() => {
+    const points: THREE.Vector3[] = [];
+    for (let side = 0; side < 4; side++) {
+      for (let i = 0; i < 16; i++) {
+        const n = -6.14 + (i * 12.28) / 16;
+        const y = 0.38 - Math.sin((i / 16) * Math.PI) * 0.045;
+        if (side === 0) points.push(new THREE.Vector3(n, y, 6.14));
+        else if (side === 1) points.push(new THREE.Vector3(6.14, y, -n));
+        else if (side === 2) points.push(new THREE.Vector3(-n, y, -6.14));
+        else points.push(new THREE.Vector3(-6.14, y, n));
       }
     }
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points,true),128,.014,4,true);
-  },[]);
-  useEffect(()=>()=>geometry.dispose(),[geometry]);
-  return <mesh geometry={geometry}><meshStandardMaterial color="#746a3a" metalness={.35} roughness={.6}/></mesh>;
+    return new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(points, true),
+      128,
+      0.014,
+      4,
+      true,
+    );
+  }, []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <mesh geometry={geometry}>
+      <meshStandardMaterial color="#746a3a" metalness={0.35} roughness={0.6} />
+    </mesh>
+  );
 }
 
 function TreeGarland() {
   const decoration = useMemo(() => {
     const points: THREE.Vector3[] = [];
     const bulbs: number[] = [];
-    for(let i=0;i<=72;i++) {
-      const t=i/72, angle=t*Math.PI*7, radius=.61-t*.45;
-      const point = new THREE.Vector3(Math.cos(angle)*radius,.48+t*1.35,Math.sin(angle)*radius);
+    for (let i = 0; i <= 72; i++) {
+      const t = i / 72,
+        angle = t * Math.PI * 7,
+        radius = 0.61 - t * 0.45;
+      const point = new THREE.Vector3(
+        Math.cos(angle) * radius,
+        0.48 + t * 1.35,
+        Math.sin(angle) * radius,
+      );
       points.push(point);
-      if(i%2===0) bulbs.push(point.x,point.y,point.z);
+      if (i % 2 === 0) bulbs.push(point.x, point.y, point.z);
     }
-    return {wire:new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),72,.009,4,false), bulbs};
-  },[]);
-  useEffect(()=>()=>decoration.wire.dispose(),[decoration]);
-  return <>
-    <mesh geometry={decoration.wire}><meshStandardMaterial color="#ab8a3e" metalness={.45} roughness={.6}/></mesh>
-    <GoldenGlows positions={decoration.bulbs} size={.24}/>
-  </>;
+    return {
+      wire: new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3(points),
+        72,
+        0.009,
+        4,
+        false,
+      ),
+      bulbs,
+    };
+  }, []);
+  useEffect(() => () => decoration.wire.dispose(), [decoration]);
+  return (
+    <>
+      <mesh geometry={decoration.wire}>
+        <meshStandardMaterial
+          color="#ab8a3e"
+          metalness={0.45}
+          roughness={0.6}
+        />
+      </mesh>
+      <GoldenGlows positions={decoration.bulbs} size={0.24} />
+    </>
+  );
 }
 
 export function ChristmasTree({
@@ -94,7 +166,7 @@ export function ChristmasTree({
 }) {
   return (
     <group position={position} scale={scale}>
-      <TreeGarland/>
+      <TreeGarland />
       <mesh position={[0, 0.2, 0]} castShadow>
         <cylinderGeometry args={[0.1, 0.14, 0.4, 8]} />
         <meshStandardMaterial color="#80634b" />
@@ -284,7 +356,13 @@ function SnowFence({
 }) {
   return (
     <group position={position} rotation={[0, rotation, 0]}>
-      <GoldenGlows positions={[-.6,.38,.05,-.3,.34,.05,0,.32,.05,.3,.34,.05,.6,.38,.05]} size={.2}/>
+      <GoldenGlows
+        positions={[
+          -0.6, 0.38, 0.05, -0.3, 0.34, 0.05, 0, 0.32, 0.05, 0.3, 0.34, 0.05,
+          0.6, 0.38, 0.05,
+        ]}
+        size={0.2}
+      />
       {[-0.64, 0, 0.64].map((x) => (
         <group key={x} position={[x, 0, 0]}>
           <mesh position={[0, 0.2, 0]} castShadow>
@@ -315,110 +393,104 @@ function SnowFence({
 
 function tileTexture(index: number) {
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = canvas.height = 512;
   const ctx = canvas.getContext("2d")!;
   const tile = BOARD[index];
   const corner = index % 8 === 0;
-  const special = tile.type !== "property" && tile.type !== "resort";
   const accents: Record<string, string> = {
-    start: "#216443",
-    jail: "#477f9a",
-    festival: "#a62e38",
-    express: "#b18437",
-    gift: "#a73543",
-    chance: "#a47b2d",
-    blizzard: "#518699",
-    tax: "#aa524d",
+    start: "#147449",
+    jail: "#216194",
+    festival: "#be253b",
+    express: "#904f29",
+    gift: "#b82336",
+    chance: "#996414",
+    blizzard: "#2774a2",
+    tax: "#994621",
   };
-  const accent = accents[tile.type] || bands[index];
-  ctx.fillStyle = corner ? accent : special ? "#f4f0e5" : "#fffef8";
+  const accent = accents[tile.type] ?? tile.color;
+  ctx.fillStyle = corner ? accent : "#fffdf1";
   ctx.fillRect(0, 0, 512, 512);
-  ctx.strokeStyle = corner ? "#ead794" : "#d9decd";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(15, 15, 482, 482);
-  if (!corner) {
-    ctx.fillStyle = accent;
-    ctx.fillRect(14, 14, 484, 74);
-    ctx.fillStyle = "#ffffff65";
-    ctx.fillRect(14, 83, 484, 5);
-  }
-  if (corner) {
-    ctx.translate(256, 256);
-    ctx.rotate(Math.PI / 4);
-    ctx.scale(0.79, 0.79);
-    ctx.translate(-256, -256);
-  }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  if (special) {
-    ctx.fillStyle = corner ? "#fff1bd" : accent;
-    ctx.font = `bold ${corner ? 140 : 86}px Georgia`;
-    ctx.fillText(
-      {
-        start: "↗",
-        jail: "❄",
-        festival: "✦",
-        express: "➶",
-        gift: "✧",
-        chance: "?",
-        blizzard: "❆",
-        tax: "₫",
-        resort: "♦",
-        property: "⌂",
-      }[tile.type],
-      256,
-      corner ? 157 : 159,
-    );
+  ctx.strokeStyle = corner ? "#ffdc86" : "#c4baa2";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(10, 10, 492, 492);
+
+  if (tile.price) {
+    ctx.save();
+    ctx.translate(10, 10);
+    ctx.scale(492 / 512, 0.94);
+    drawCityArtwork(ctx, tile);
+    ctx.restore();
+    ctx.fillStyle = tile.color;
+    ctx.fillRect(10, 384, 492, 118);
+    ctx.fillRect(10, 186, 492, 10);
+  } else {
     if (corner) {
-      ctx.strokeStyle = "#ffffff45";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(256, 157, 97, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.translate(256, 256);
+      ctx.rotate(Math.PI / 4);
+      ctx.scale(0.79, 0.79);
+      ctx.translate(-256, -256);
     }
+    ctx.save();
+    ctx.translate(166, corner ? 6 : 26);
+    ctx.scale(1.125, 1.125);
+    drawSpecialIcon(ctx, tile.type);
+    ctx.restore();
   }
-  const words = tileNames[index].split(" ");
-  let lines: string[] = [];
-  let line = "";
-  ctx.font = `bold ${special ? 57 : 66}px Arial`;
-  for (const word of words) {
-    const next = line ? `${line} ${word}` : word;
-    if (ctx.measureText(next).width > 450 && line) {
-      lines.push(line);
-      line = word;
-    } else line = next;
-  }
-  lines.push(line);
-  ctx.fillStyle = corner ? "#fff8de" : "#173e30";
-  const center = special ? 307 : 231;
-  lines.forEach((text, i) =>
-    ctx.fillText(text, 256, center + (i - (lines.length - 1) / 2) * 70),
-  );
-  ctx.font = "bold 48px Arial";
-  ctx.fillStyle = corner ? "#f7dda0" : special ? accent : "#456847";
+
+  // Use balanced line breaks so long Vietnamese names keep their diacritics.
+  const names: Record<number, string[]> = {
+    4: ["Đảo", "Phú Quốc"],
+    5: ["Hộp Quà", "Bí Ẩn"],
+    8: ["Đảo", "Băng Giá"],
+    12: ["Bà Nà", "Hills"],
+    13: ["Vòng Quay", "Cơ Hội"],
+    14: ["Quảng", "Bình"],
+    16: ["Lễ Hội", "Giáng Sinh"],
+    19: ["Vịnh", "Hạ Long"],
+    20: ["Hộp Quà", "Bí Ẩn"],
+    24: ["Tuần Lộc", "Tốc Hành"],
+    25: ["Đảo", "Côn Đảo"],
+    26: ["Vòng Quay", "Cơ Hội"],
+    27: ["Bão Tuyết", "Bất Ngờ"],
+    28: ["Thuế Quà", "Giáng Sinh"],
+    29: ["TP.", "Thủ Đức"],
+    30: ["TP. Hồ", "Chí Minh"],
+    31: ["Thủ Đô", "Hà Nội"],
+  };
+  const lines = names[index] ?? [tile.name];
   const captions: Record<string, string> = {
-    start: "+ 300K",
+    start: "+300K",
     jail: "MẤT 2 LƯỢT",
     festival: "NHÂN ĐÔI THUÊ",
     express: "BAY TỚI MỌI Ô",
-    gift: "MỞ MAY MẮN",
+    gift: "KHÍ VẬN",
     chance: "THỬ VẬN MAY",
-    blizzard: "TUYẾT RƠI",
-    tax: "QUỸ CÂY THÔNG",
+    blizzard: "ĐÓNG BĂNG",
+    tax: "NỘP 10%",
   };
-  const caption = prices[index] ? `${prices[index]}K` : captions[tile.type];
-  while (ctx.measureText(caption).width > 440) {
-    const size = parseInt(ctx.font.match(/(\d+)px/)![1]) - 2;
-    ctx.font = `bold ${size}px Arial`;
-  }
-  ctx.fillText(caption, 256, 419);
-  if (!special) {
-    ctx.fillStyle = accent;
-    ctx.beginPath();
-    ctx.arc(256, 346, 13, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  const label = (text: string, y: number, size: number, maxWidth: number) => {
+    ctx.font = `1000 ${size}px "Nunito Sans Variable", sans-serif`;
+    ctx.fillText(text, 256, y, maxWidth);
+  };
+  ctx.fillStyle = corner ? "#fffcf0" : "#092936";
+  lines.forEach((line, i) =>
+    label(
+      line,
+      (corner ? 278 : 295) + (i - (lines.length - 1) / 2) * 84,
+      lines.length === 1 ? 92 : 76,
+      455,
+    ),
+  );
+  ctx.fillStyle = corner ? "#ffdf8b" : tile.price ? "#092335" : accent;
+  label(
+    tile.price ? tile.price + "K" : captions[tile.type],
+    corner ? 413 : 451,
+    tile.price ? 88 : 60,
+    450,
+  );
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
@@ -466,7 +538,7 @@ function BoardTile({
         }}
       >
         <planeGeometry args={[1.2, 1.2]} />
-        <meshBasicMaterial map={texture} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -478,77 +550,45 @@ export function Board3D({
   selected,
   festive,
 }: {
-  fund: number;
   onSelect?: (index: number) => void;
   selected?: number | null;
+  fund: number;
   festive?: boolean;
 }) {
+  const map = useMemo(() => {
+    const base = document.createElement("canvas");
+    base.width = base.height = 1024;
+    drawVietnamMap(base.getContext("2d")!);
+    return base;
+  }, []);
   const centerTexture = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = 1024;
     c.height = 1024;
     const ctx = c.getContext("2d")!;
-    const gradient = ctx.createRadialGradient(512, 420, 30, 512, 512, 720);
-    gradient.addColorStop(0, "#194c34");
-    gradient.addColorStop(1, "#092a20");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 1024, 1024);
-    ctx.strokeStyle = "#b9a96c";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(30, 30, 964, 964);
-    ctx.strokeRect(40, 40, 944, 944);
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#e1c882";
-    ctx.font = "24px Arial";
-    ctx.letterSpacing = "7px";
-    ctx.fillText("MÙA LỄ HỘI", 512, 242);
-    ctx.font = "bold 108px Georgia";
-    ctx.letterSpacing = "0px";
-    ctx.fillStyle = "#fff4cf";
-    ctx.fillText("CỜ TỶ PHÚ", 512, 386);
-    ctx.font = "italic 53px Georgia";
-    ctx.fillStyle = "#e6c77d";
-    ctx.fillText("Giáng Sinh Việt Nam", 512, 466);
-    ctx.font = "20px Arial";
-    ctx.fillStyle = "#c1cdb5";
-    ctx.letterSpacing = "4px";
-    ctx.fillText("GIEO MAY MẮN · XÂY ƯỚC MƠ", 512, 529);
-    ctx.save();
+    ctx.drawImage(map, 0, 0);
     ctx.translate(512, 512);
-    ctx.strokeStyle = "#d0b06980";
+    ctx.rotate(-Math.PI / 4);
+    ctx.translate(0, 465);
+    ctx.fillStyle = "#092f36";
+    ctx.strokeStyle = "#eacb79";
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(0, 0, 364, 0, Math.PI * 2);
+    ctx.roundRect(-151, -61, 302, 122, 27);
+    ctx.fill();
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, 375, 0, Math.PI * 2);
-    ctx.stroke();
-    for (let i = 0; i < 24; i++) {
-      const angle = (i * Math.PI) / 12;
-      ctx.save();
-      ctx.rotate(angle);
-      ctx.translate(0, -377);
-      ctx.fillStyle = i % 3 === 0 ? "#d9bd73" : "#5c8765";
-      ctx.beginPath();
-      ctx.ellipse(-10, -11, 4, 15, -0.55, 0, Math.PI * 2);
-      ctx.ellipse(10, -11, 4, 15, 0.55, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-    ctx.restore();
-    ctx.fillStyle = "#dabd6f";
-    ctx.font = "34px Georgia";
-    ctx.fillText("✦", 512, 595);
-    ctx.font = "bold 28px Arial";
-    ctx.letterSpacing = "2px";
-    ctx.fillText("QUỸ CÂY THÔNG", 512, 860);
-    ctx.font = "38px Georgia";
-    ctx.fillText(`${fund.toLocaleString("vi-VN")}K`, 512, 913);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fff5c4";
+    ctx.font = '900 24px "Nunito Sans Variable"';
+    ctx.fillText("QUỸ CÂY THÔNG", 0, -15);
+    ctx.fillStyle = "#ffcd5d";
+    ctx.font = '1000 52px "Nunito Sans Variable"';
+    ctx.fillText(fund.toLocaleString("vi-VN") + "K", 0, 39, 275);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
     return t;
-  }, [fund]);
+  }, [map, fund]);
   useEffect(() => () => centerTexture.dispose(), [centerTexture]);
   return (
     <group
@@ -594,7 +634,7 @@ export function Board3D({
         receiveShadow
       >
         <planeGeometry args={[9.06, 9.06]} />
-        <meshBasicMaterial map={centerTexture} />
+        <meshBasicMaterial map={centerTexture} toneMapped={false} />
       </mesh>
       {Array.from({ length: 32 }, (_, i) => (
         <BoardTile
@@ -606,8 +646,15 @@ export function Board3D({
       ))}
       {[-1, 1].flatMap((x) =>
         [-1, 1].map((z) => (
-          <group key={`${x}${z}`} position={[x * 6.2, 0.07, z * 6.2]}>
-            <ChristmasTree scale={1.12} />
+          <group
+            key={`${x}${z}`}
+            position={[
+              x * 6.2 + (x === 1 && z === 1 ? 0.9 : 0),
+              0.07,
+              z * 6.2 - (x === 1 && z === 1 ? 1.4 : 0),
+            ]}
+          >
+            <ChristmasTree scale={x === 1 && z === 1 ? 0.56 : 0.93} />
             <Gift position={[x * 0.65, 0, z * 0.17]} scale={0.8} />
             <Gift
               position={[x * 0.3, 0, z * 0.67]}
@@ -632,7 +679,7 @@ export function Board3D({
       <SnowFence position={[2.75, 0.04, -6.27]} />
       <Snowman position={[-6.35, 0.17, 3.8]} />
       <Snowman position={[3.6, 0.17, -6.4]} />
-      <mesh position={[-2.15, 0.365, -2.15]} receiveShadow>
+      <mesh position={[-2.65, 0.365, 2.3]} receiveShadow>
         <cylinderGeometry args={[0.82, 0.88, 0.06, 40]} />
         <meshStandardMaterial
           color="#be9a45"
@@ -640,31 +687,53 @@ export function Board3D({
           roughness={0.65}
         />
       </mesh>
-      <mesh position={[-2.15, 0.405, -2.15]} receiveShadow>
+      <mesh position={[-2.65, 0.405, 2.3]} receiveShadow>
         <cylinderGeometry args={[0.76, 0.8, 0.035, 40]} />
         <meshStandardMaterial color="#f7f4dc" roughness={0.9} />
       </mesh>
-      <ChristmasTree position={[-2.15, 0.42, -2.15]} scale={1.03} />
-      <Gift position={[-2.85, 0.35, -2.15]} scale={0.7} />
-      <Gift position={[-1.5, 0.35, -2.15]} color="#e2bd66" scale={0.56} />
-      <PerimeterCable/>
-      <pointLight position={[-2.15,1.7,-2.15]} color="#ffc677" intensity={2.5} distance={5} decay={2}/>
-      <WarmPool position={[-2.15,.43,-2.15]} scale={1.2}/>
-      {[-1,1].flatMap(x=>[-1,1].map(z=><WarmPool key={`pool-${x}-${z}`} position={[x*6.2,.08,z*6.2]} scale={1.35}/>))}
-      <GoldenGlows size={.3} positions={Array.from({length:64},(_,i)=>{
-        const side=Math.floor(i/16), n=(i%16-7.5)*.75;
-        return side%2===0?[n,.4,side===0?6.14:-6.14]:[side===1?6.14:-6.14,.4,n];
-      }).flat()}/>
+      <ChristmasTree position={[-2.65, 0.42, 2.3]} scale={1.03} />
+      <Gift position={[-3.25, 0.35, 2.3]} scale={0.7} />
+      <Gift position={[-2.02, 0.35, 2.3]} color="#e2bd66" scale={0.56} />
+      <PerimeterCable />
+      <pointLight
+        position={[-2.65, 1.7, 2.3]}
+        color="#ffc677"
+        intensity={2.5}
+        distance={5}
+        decay={2}
+      />
+      <WarmPool position={[-2.65, 0.43, 2.3]} scale={1.2} />
+      {[-1, 1].flatMap((x) =>
+        [-1, 1].map((z) => (
+          <WarmPool
+            key={`pool-${x}-${z}`}
+            position={
+              x === 1 && z === 1 ? [7.1, 0.08, 4.8] : [x * 6.2, 0.08, z * 6.2]
+            }
+            scale={1.35}
+          />
+        )),
+      )}
+      <GoldenGlows
+        size={0.3}
+        positions={Array.from({ length: 64 }, (_, i) => {
+          const side = Math.floor(i / 16),
+            n = ((i % 16) - 7.5) * 0.75;
+          return side % 2 === 0
+            ? [n, 0.4, side === 0 ? 6.14 : -6.14]
+            : [side === 1 ? 6.14 : -6.14, 0.4, n];
+        }).flat()}
+      />
       {Array.from({ length: 64 }, (_, i) => {
         const side = Math.floor(i / 16),
-          n = ((i % 16) - 7.5) * .75;
+          n = ((i % 16) - 7.5) * 0.75;
         return (
           <mesh
             key={i}
             position={
               side % 2 === 0
-                ? [n, .4, side === 0 ? 6.14 : -6.14]
-                : [side === 1 ? 6.14 : -6.14, .4, n]
+                ? [n, 0.4, side === 0 ? 6.14 : -6.14]
+                : [side === 1 ? 6.14 : -6.14, 0.4, n]
             }
           >
             <sphereGeometry args={[0.045, 6, 6]} />
@@ -672,7 +741,9 @@ export function Board3D({
               color={
                 i % 3 === 0 ? "#f4cc68" : i % 3 === 1 ? "#dd554b" : "#d9f4df"
               }
-              emissive={i % 3 === 0 ? "#ffd168" : i % 3 === 1 ? "#f94b44" : "#b8f8c4"}
+              emissive={
+                i % 3 === 0 ? "#ffd168" : i % 3 === 1 ? "#f94b44" : "#b8f8c4"
+              }
               emissiveIntensity={2.5}
             />
           </mesh>

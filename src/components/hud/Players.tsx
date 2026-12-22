@@ -3,6 +3,9 @@ import { Coins, House, Snowflake } from "lucide-react";
 import { useEffect, useState, useRef, type CSSProperties } from "react";
 import { formatMoney } from "../../data/vietnamBoard";
 import type { CharacterId, Player } from "../../store/gameStore";
+import { CharacterPortrait, PlayerCoins } from "./PlayerArt";
+import "./PlayerAccents.css";
+export { CharacterPortrait } from "./PlayerArt";
 
 export const characterNames: Record<CharacterId, string> = {
   santa: "Ông Già Noel",
@@ -56,7 +59,9 @@ export function PlayerCard({
       }
     >
       <div className="player-top">
-        <span className="avatar">{characterIcons[player.character]}</span>
+        <span className="avatar">
+          <CharacterPortrait character={player.character} />
+        </span>
         <div className="player-identity">
           <strong title={player.name}>
             {player.name === "Bạn"
@@ -93,6 +98,7 @@ export function PlayerCard({
           <Snowflake size={15} className="frozen" aria-label="Đóng băng" />
         )}
       </div>
+      <PlayerCoins cash={player.cash} bankrupt={player.bankrupt} />
       <AnimatePresence>
         {change && (
           <motion.span

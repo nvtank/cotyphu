@@ -88,10 +88,12 @@ function Die({
     if (!mesh.current) return;
     const t = progress.current.t;
     const bounce = Math.abs(Math.sin(Math.PI * 3 * t)) * (1 - t) ** 1.45 * 1.55;
+    // Roll through the middle and settle just west of the coastline.
+    const drift = 1.42 * t * t * (3 - 2 * t);
     mesh.current.position.set(
-      0.6 + index * 0.96 + (1 - t) * (index ? 1.1 : -0.8),
-      0.57 + bounce,
-      1.08 + index * 0.37 + (1 - t) * 1.1,
+      0.6 - drift + index * 0.96 + (1 - t) * (index ? 1.1 : -0.8),
+      0.77 + bounce,
+      1.08 + drift + index * 0.37 + (1 - t) * 1.1,
     );
     const windDown = 1 - t;
     euler.set(

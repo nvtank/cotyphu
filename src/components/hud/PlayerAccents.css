@@ -1,0 +1,103 @@
+.character-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 1px #233c4414);
+}
+.player-card .avatar:has(.character-portrait) {
+  background: linear-gradient(150deg, #fffaf2, var(--avatar-color));
+  padding: 0;
+  overflow: visible;
+  border: 1px solid #ffffffa6;
+  box-shadow: inset 0 0 0 2px #fff8;
+  position: relative;
+}
+.player-card .avatar .character-portrait {
+  width: calc(100% + 11px);
+  height: calc(100% + 14px);
+  max-width: none;
+  position: absolute;
+  bottom: -2px;
+  left: -5px;
+}
+.player-card .player-coin-art {
+  position: absolute;
+  width: 107px;
+  height: 88px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 3px #412c241a);
+}
+.player-0 .player-coin-art,
+.player-2 .player-coin-art {
+  left: calc(100% + 7px);
+}
+.player-1 .player-coin-art,
+.player-3 .player-coin-art {
+  right: calc(100% + 7px);
+}
+.player-coin-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.player-coin-art[data-empty="true"] {
+  filter: none;
+}
+@media (min-width: 1600px) {
+  .player-card .player-coin-art {
+    width: 124px;
+    height: 101px;
+  }
+}
+@media (max-width: 1050px) {
+  .player-card .player-coin-art {
+    width: 80px;
+    height: 66px;
+  }
+  .player-0 .player-coin-art,
+  .player-2 .player-coin-art {
+    left: calc(100% + 1px);
+  }
+  .player-1 .player-coin-art,
+  .player-3 .player-coin-art {
+    right: calc(100% + 1px);
+  }
+}
+@media (max-width: 780px) {
+  .player-card .player-coin-art {
+    width: 58px;
+    height: 48px;
+    top: auto;
+    bottom: calc(100% - 5px);
+    transform: none;
+    left: auto;
+    right: 4px;
+    opacity: 0.97;
+  }
+  .player-0 .player-coin-art,
+  .player-2 .player-coin-art {
+    left: auto;
+    right: 3px;
+  }
+  .player-1 .player-coin-art,
+  .player-3 .player-coin-art {
+    left: auto;
+    right: 3px;
+  }
+  .player-card .avatar .character-portrait {
+    height: calc(100% + 11px);
+    width: calc(100% + 8px);
+    left: -4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-coin-art * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

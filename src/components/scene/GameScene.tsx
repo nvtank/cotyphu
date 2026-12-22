@@ -31,7 +31,7 @@ export function GameScene({
   const phase = game.phase === "finished" ? "festival" : game.phase;
   return (
     <Canvas
-      camera={{ position: [14, 15, 14], fov: 43, near: 0.1, far: 80 }}
+      camera={{ position: [14, 15, 14], fov: 43, near: 0.1, far: 145 }}
       dpr={[1, 1.45]}
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
       aria-label="Bàn cờ 3D Giáng Sinh Việt Nam"

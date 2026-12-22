@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  --font-ui: "Nunito Sans Variable", system-ui, sans-serif;
+  --font-display: "Lora Variable", Georgia, serif;
+  font-family: var(--font-ui);
   color: #173c2d;
   background: #f8f9f2;
   font-synthesis: none;
@@ -109,8 +111,7 @@ svg {
 .arena-heading h1 {
   margin: 2px 0 0;
   font:
-    700 clamp(29px, 4.3vw, 61px)/1 Georgia,
-    serif;
+    700 clamp(29px, 4.3vw, 61px)/1 var(--font-display);
   letter-spacing: -0.065em;
 }
 .arena-heading h1 em {
@@ -501,8 +502,7 @@ svg {
 .modal h2 {
   margin: 0 28px 6px 0;
   font:
-    700 32px/1.1 Georgia,
-    serif;
+    700 32px/1.1 var(--font-display);
   letter-spacing: -0.04em;
 }
 .modal-subtitle {

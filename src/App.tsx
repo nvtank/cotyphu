@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   BookOpen,
   CircleHelp,
-  Coins,
   Ellipsis,
   Dices,
   Gift,
@@ -23,10 +22,9 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BOARD, BUILDING_NAMES, formatMoney } from "./data/vietnamBoard";
+import { BOARD, formatMoney } from "./data/vietnamBoard";
 import {
   chooseBotAction,
-  rentFor,
   useGameStore,
   type CharacterId,
   type GameAction,
@@ -35,6 +33,8 @@ import {
 import { GameScene } from "./components/scene/GameScene";
 import { ChibiModel } from "./components/scene/ChibiCharacters";
 import { Fireworks3D } from "./components/scene/Fireworks3D";
+import { CityCard } from "./components/hud/CityCard";
+import { WinterVillage } from "./components/hud/WinterVillage";
 import { RoomLobby } from "./components/hud/RoomLobby";
 import { Welcome } from "./components/hud/Welcome";
 import { inviteCode, useOnlineRoom } from "./utils/useOnlineRoom";
@@ -331,7 +331,7 @@ export default function App() {
 
   const tile = BOARD[player?.position ?? 0];
   const selection = selected === null ? undefined : BOARD[selected];
-  const property = selection ? game.properties[selection.id] : undefined;
+
   const winner = game.players.find((person) => person.id === game.winner);
   const assetCount = (id: number) =>
     Object.values(game.properties).filter((value) => value.ownerId === id)
@@ -455,10 +455,34 @@ export default function App() {
       : game.phase === "moving"
         ? tile.name
         : `Lượt của ${turnName === "Bạn" ? "bạn" : turnName}`;
+  if (panel === "online") {
+    return (
+      <RoomLobby
+        room={online.room}
+        selfId={online.selfId}
+        send={online.send}
+        inviteCode={inviteCode}
+        close={() => setPanel(null)}
+        status={
+          online.error ||
+          (!online.connected ? "Đang kết nối máy chủ phòng…" : "")
+        }
+      >
+        <Chat
+          author={onlineName ?? "Bạn"}
+          onlineMessages={online.messages}
+          sendOnline={online.send}
+        />
+      </RoomLobby>
+    );
+  }
+
   return (
     <div className="app">
       <main className="arena" aria-label="Ván chơi cờ tỷ phú">
-        <div className="sky-glow" />
+        <div className="sky-glow">
+          <WinterVillage />
+        </div>
         <div className="scene-host">
           <GameScene
             game={game}
@@ -483,19 +507,13 @@ export default function App() {
             showHeading ? "arena-heading" : "arena-heading during-turn"
           }
         >
-          <span className="hero-mark" aria-hidden="true">
-            <Snowflake size={16} strokeWidth={1.6} />
-          </span>
           <h1>
             Giáng Sinh <em>Tỷ Phú</em>
           </h1>
           <p className="stage-topline">
-            <MapPin size={13} /> 32 địa điểm Việt Nam <span />{" "}
-            {onlineGame
-              ? "Phòng online"
-              : localGame.players.some((person) => person.isBot)
-                ? "Chơi với bot"
-                : "Chơi chung máy"}
+            <i style={{ background: player?.color }} />
+            <b>{turnCaption}</b>
+            <span /> Vòng {game.round}
           </p>
         </div>
         {onlineGame && (!online.connected || online.paused || online.error) && (
@@ -611,9 +629,10 @@ export default function App() {
           sendOnline={online.room ? online.send : undefined}
         />
         <AnimatePresence>
-          {selection && (
+          {selection && !(isAction && tile.id === selection.id) && (
             <motion.aside
-              className="tile-inspector"
+              key={selection.id}
+              className={selection.price ? "city-inspector" : "tile-inspector"}
               initial={{ opacity: 0, x: -12 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -12 }}
@@ -625,27 +644,16 @@ export default function App() {
               >
                 <X size={17} />
               </button>
-              <small>
-                <MapPin size={13} /> Ô {selection.id}
-              </small>
-              <strong>{selection.name}</strong>
-              {!!selection.price && (
-                <span>
-                  <Coins size={15} /> {formatMoney(selection.price)}
-                  {property &&
-                    ` · thuê ${formatMoney(rentFor(selection.id, property, game))}`}
-                </span>
+              {selection.price ? (
+                <CityCard tile={selection} game={game} />
+              ) : (
+                <>
+                  <small>
+                    <MapPin size={13} /> Ô {selection.id}
+                  </small>
+                  <strong>{selection.name}</strong>
+                </>
               )}
-              {property && (
-                <span>
-                  <House size={14} />{" "}
-                  {game.players.find((p) => p.id === property.ownerId)?.name} ·
-                  {selection.type === "resort"
-                    ? "Khu nghỉ dưỡng"
-                    : BUILDING_NAMES[property.level]}
-                </span>
-              )}
-              {selection.perk && <p>{selection.perk}</p>}
             </motion.aside>
           )}
         </AnimatePresence>
@@ -663,9 +671,11 @@ export default function App() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 5 }}
               >
-                <div className="turn-badge">
-                  <span style={{ background: player?.color }} /> {turnCaption}
-                </div>
+                {stageBusy && (
+                  <div className="turn-badge">
+                    <span style={{ background: player?.color }} /> {turnCaption}
+                  </div>
+                )}
                 {stageBusy && (
                   <div className="turn-progress" aria-label="Tiến độ di chuyển">
                     {game.phase === "moving" ? (
@@ -706,46 +716,50 @@ export default function App() {
             {isAction && (
               <motion.div
                 key="action"
-                className="action-card"
+                className={tile.price ? "action-card with-land" : "action-card"}
                 initial={{ opacity: 0, y: 18, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10 }}
               >
-                <div className="action-title">
-                  <span>
-                    {tile.type === "gift" ? (
-                      <motion.div
-                        initial={{ scale: 0.25, rotate: -24 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 360,
-                          damping: 12,
-                        }}
-                      >
-                        <Gift size={20} />
-                      </motion.div>
-                    ) : tile.type === "chance" ? (
-                      <motion.div
-                        initial={{ rotate: -250 }}
-                        animate={{ rotate: 0 }}
-                        transition={{ duration: 0.72, ease: "easeOut" }}
-                      >
+                {tile.price ? (
+                  <CityCard tile={tile} game={game} compact />
+                ) : (
+                  <div className="action-title">
+                    <span>
+                      {tile.type === "gift" ? (
+                        <motion.div
+                          initial={{ scale: 0.25, rotate: -24 }}
+                          animate={{ scale: 1, rotate: 0 }}
+                          transition={{
+                            type: "spring",
+                            stiffness: 360,
+                            damping: 12,
+                          }}
+                        >
+                          <Gift size={20} />
+                        </motion.div>
+                      ) : tile.type === "chance" ? (
+                        <motion.div
+                          initial={{ rotate: -250 }}
+                          animate={{ rotate: 0 }}
+                          transition={{ duration: 0.72, ease: "easeOut" }}
+                        >
+                          <Sparkles size={20} />
+                        </motion.div>
+                      ) : game.phase === "storm" ? (
+                        <Snowflake size={20} />
+                      ) : game.phase === "festival" ? (
                         <Sparkles size={20} />
-                      </motion.div>
-                    ) : game.phase === "storm" ? (
-                      <Snowflake size={20} />
-                    ) : game.phase === "festival" ? (
-                      <Sparkles size={20} />
-                    ) : (
-                      <MapPin size={20} />
-                    )}
-                  </span>
-                  <div>
-                    <strong>{tile.name}</strong>
-                    <small>{game.message}</small>
+                      ) : (
+                        <MapPin size={20} />
+                      )}
+                    </span>
+                    <div>
+                      <strong>{tile.name}</strong>
+                      <small>{game.message}</small>
+                    </div>
                   </div>
-                </div>
+                )}
                 {canPlay && (
                   <div className="action-buttons">
                     {game.actions.map((action, index) => (
@@ -784,27 +798,9 @@ export default function App() {
             )}
           </AnimatePresence>
         </section>
-        <div className="field-tip">
-          <RotateCcw size={13} /> Kéo để xoay bàn cờ
-        </div>
       </main>
 
       <AnimatePresence>
-        {panel === "online" && (
-          <Modal title="Sảnh chờ Giáng Sinh" close={() => setPanel(null)}>
-            {(!online.connected || online.error) && (
-              <p className="connection-note" role="status">
-                {online.error || "Đang kết nối máy chủ phòng…"}
-              </p>
-            )}
-            <RoomLobby
-              room={online.room}
-              selfId={online.selfId}
-              send={online.send}
-              inviteCode={inviteCode}
-            />
-          </Modal>
-        )}
         {panel === "welcome" && (
           <Modal title="Giáng Sinh an lành!" close={() => setPanel(null)}>
             <Welcome onContinue={() => setPanel(null)} />

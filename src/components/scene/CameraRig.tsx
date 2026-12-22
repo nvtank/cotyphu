@@ -28,9 +28,7 @@ const DRAG_THRESHOLD_PX = 4;
 
 function overviewScale(width: number, height: number) {
   const aspect = Math.max(1, width) / Math.max(1, height);
-  return width < 560
-    ? Math.max(1.07, 1.19 / aspect)
-    : Math.max(1.09, 0.96 / aspect);
+  return Math.max(0.962, 1.075 / aspect);
 }
 
 function clampFocus(
@@ -151,7 +149,7 @@ export function CameraRig({
       baseFov.current = camera.fov;
       currentFov.current = camera.fov;
     }
-    const framing = size.width < 560 ? 0.08 : 0.44;
+    const framing = size.width < 560 ? 0.2 : 1.21;
     currentLookAt.current.set(framing, 0, framing);
     currentPos.current
       .copy(INITIAL_POS)
@@ -480,6 +478,7 @@ export function CameraRig({
     let targetFov = baseFov.current;
     let targetRoll = 0;
 
+    const fitScale = overviewScale(size.width, size.height);
     switch (activePhase) {
       case "lobby": {
         if (reduced) {
@@ -509,16 +508,17 @@ export function CameraRig({
 
         const az = currentAzimuth.current + breathAz;
         const polar = THREE.MathUtils.clamp(
-          currentPolar.current + breathPolar,
+          currentPolar.current +
+            breathPolar -
+            Math.max(0, 1 - size.width / size.height) * 0.3,
           MIN_POLAR,
           MAX_POLAR,
         );
-        const fit = overviewScale(size.width, size.height);
         const radius =
-          INITIAL_RADIUS * currentZoom.current * fit + breathRadius;
+          INITIAL_RADIUS * currentZoom.current * fitScale + breathRadius;
         const sinPolar = Math.sin(polar);
 
-        const framing = size.width < 560 ? 0.08 : 0.44;
+        const framing = size.width < 560 ? 0.2 : 1.21;
         const panX = currentPan.current.x + framing;
         const panZ = currentPan.current.y + framing;
 
@@ -692,6 +692,13 @@ export function CameraRig({
         lookLambda = 4.8;
         break;
       }
+    }
+
+    // Ease portrait transitions by widening moving and cinematic shots as well.
+    if (fitScale > 1 && activePhase !== "overview") {
+      const tracking = activePhase === "action" || activePhase === "moving";
+      const scale = tracking ? 1 + (fitScale - 1) * 0.55 : fitScale;
+      targetPos.sub(targetLook).multiplyScalar(scale).add(targetLook);
     }
 
     // Smoothly damp camera position, lookAt, FOV, and roll

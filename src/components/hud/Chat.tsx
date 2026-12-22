@@ -20,7 +20,7 @@ export function Chat({
   const recorder = useRef<MediaRecorder | null>(null);
   const urls = useRef<string[]>([]);
   const alive = useRef(true);
-  const bottom = useRef<HTMLDivElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -30,7 +30,7 @@ export function Chat({
     };
   }, []);
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "nearest" });
+    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
   }, [messages]);
 
   async function toggleMic() {
@@ -119,7 +119,7 @@ export function Chat({
           <small>{sendOnline ? "Phòng bạn bè" : "Ván chơi trên máy này"}</small>
         </div>
       </header>
-      <div className="chat-messages" aria-live="polite">
+      <div ref={thread} className="chat-messages" aria-live="polite">
         {messages.length === 0 && (
           <p className="chat-empty">Gửi lời chúc cho bàn chơi 🎄</p>
         )}
@@ -132,7 +132,6 @@ export function Chat({
             )}
           </div>
         ))}
-        <div ref={bottom} />
       </div>
       {(error || recording) && (
         <p className="chat-status" role="status">

@@ -29,7 +29,7 @@ function Ball({ position, scale, color, radius = 0.2, emissive }: BallProps) {
 function SantaHat({ small = false }: { small?: boolean }) {
   return (
     <group
-      position={[0, 1.12, 0]}
+      position={[0, small ? 1.19 : 1.12, 0]}
       scale={small ? 0.75 : 1}
       rotation={[0, 0, -0.15]}
     >
@@ -76,6 +76,7 @@ export function ChibiModel({
       model.current.rotation.z = Math.sin(clock.elapsedTime * 1.9) * 0.025;
     }
   });
+  const showHat = !["hat", "crown", "star"].includes(accessory);
   const santa = kind === "santa";
   const penguin = kind === "penguin";
   const bear = kind === "bear";
@@ -146,7 +147,7 @@ export function ChibiModel({
             color="#ffffff"
           />
           <Ball
-            position={[side * 0.235, 0.83, 0.29]}
+            position={[side * 0.217, 0.848, 0.31]}
             radius={0.055}
             scale={[1, 0.6, 0.4]}
             color="#f5a09d"
@@ -204,13 +205,13 @@ export function ChibiModel({
               roughness={0.3}
             />
           </mesh>
-          <SantaHat />
+          {showHat && <SantaHat />}
         </>
       )}
       {penguin && (
         <>
-          <SantaHat small />
-          <Scarf color="#d82a3c" />
+          {showHat && <SantaHat small />}
+          {accessory !== "scarf" && <Scarf color="#d82a3c" />}
         </>
       )}
       {bear && (
@@ -222,10 +223,16 @@ export function ChibiModel({
             color="#f1ede2"
           />
           <Ball position={[0, 0.84, 0.42]} radius={0.055} color="#263737" />
-          <mesh position={[0, 0.43, 0.29]}>
-            <octahedronGeometry args={[0.09]} />
-            <meshStandardMaterial color="#ffffff" />
-          </mesh>
+          {[0, 1, 2].map((i) => (
+            <mesh
+              key={i}
+              position={[0, 0.425, 0.295]}
+              rotation={[0, 0, (i * Math.PI) / 3]}
+            >
+              <boxGeometry args={[0.025, 0.18, 0.015]} />
+              <meshStandardMaterial color="#fffdf5" />
+            </mesh>
+          ))}
         </>
       )}
       {kind === "reindeer" && (
@@ -242,7 +249,7 @@ export function ChibiModel({
             color="#ea2634"
             emissive="#e3312f"
           />
-          <Scarf color="#1e7250" />
+          {accessory !== "scarf" && <Scarf color="#1e7250" />}
         </>
       )}
       <ChibiAccessory accessory={accessory} />
@@ -306,9 +313,9 @@ function MovingCharacter({
 }) {
   const group = useRef<THREE.Group>(null);
   const destination = new THREE.Vector3(...getPosition(player.position));
-  destination.x += ((index % 2) - 0.5) * 0.37;
-  destination.z += (Math.floor(index / 2) - 0.5) * 0.37;
-  destination.y += 0.24;
+  destination.x += ((index % 2) - 0.5) * 0.58;
+  destination.z += (Math.floor(index / 2) - 0.5) * 0.58;
+  destination.y += 0.45;
   const initial = useRef(destination.clone());
   const origin = useRef(destination.clone());
   const previous = useRef(destination.clone());
