@@ -1,339 +1,258 @@
-/** Original illustrated map, painted once into the board's 1024 px center texture. */
+import geography from "../data/vietnamGeography.json";
+
+// Natural Earth 1:10m Admin 0, Rivers and Populated Places (public domain).
+// The local paths store longitude,latitude in degrees, simplified to texture resolution.
+// https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/
+// Stretch the north-south axis to counter the overview camera's foreshortening.
+const xScale = 42.5;
+const yScale = 63.4;
+const centerLongitude = 106.55;
+const centerLatitude = 15.15;
+
+function project(longitude: number, latitude: number) {
+  return [
+    (longitude - centerLongitude) * xScale,
+    (centerLatitude - latitude) * yScale,
+  ] as const;
+}
+
+function projectPath(data: string) {
+  const path = new Path2D();
+  const [x, y] = project(0, 0);
+  path.addPath(new Path2D(data), new DOMMatrix([xScale, 0, 0, -yScale, x, y]));
+  return path;
+}
+
 export function drawVietnamMap(ctx: CanvasRenderingContext2D): void {
   ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.beginPath();
-  ctx.rect(0, 0, 1024, 1024);
-  ctx.clip();
-
-  const ocean = ctx.createLinearGradient(0, 0, 1024, 1024);
-  ocean.addColorStop(0, "#196b62");
-  ocean.addColorStop(0.44, "#157c78");
-  ocean.addColorStop(1, "#093f4e");
-  ctx.fillStyle = ocean;
-  ctx.fillRect(0, 0, 1024, 1024);
   ctx.translate(512, 512);
   ctx.rotate(-Math.PI / 4);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
+  const mainland = projectPath(geography.mainland);
+  const vietnam = projectPath(geography.vietnam);
+  const rivers = projectPath(geography.rivers);
 
-  const light = ctx.createRadialGradient(130, -120, 10, 50, 0, 680);
-  light.addColorStop(0, "#52b1a32b");
-  light.addColorStop(0.6, "#409e9014");
-  light.addColorStop(1, "#002d4600");
-  ctx.fillStyle = light;
+  const ocean = ctx.createRadialGradient(160, 0, 0, 170, 50, 625);
+  ocean.addColorStop(0, "#0b94b0");
+  ocean.addColorStop(0.55, "#08678d");
+  ocean.addColorStop(1, "#063957");
+  ctx.fillStyle = ocean;
   ctx.fillRect(-725, -725, 1450, 1450);
 
-  // Fine, deterministic pigment flecks keep the illustration independent of game RNG.
-  let seed = 181218;
-  const random = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  for (let index = 0; index < 1700; index++) {
-    ctx.fillStyle = index % 3 === 0 ? "#e2edd90b" : "#062f3c0d";
-    ctx.beginPath();
-    ctx.arc(
-      random() * 1450 - 725,
-      random() * 1450 - 725,
-      random() * 1.6 + 0.4,
-      0,
-      Math.PI * 2,
-    );
-    ctx.fill();
+  function stroke(path: Path2D, width: number, color: string) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke(path);
   }
 
-  const mainland = new Path2D(
-    "M -725 -650 L -180 -650 C -195 -520 -245 -465 -246 -405 C -279 -383 -278 -372 -306 -364 L -336 -320 L -308 -290 L -282 -258 L -252 -244 L -243 -209 L -211 -191 L -182 -162 L -175 -110 L -165 -46 L -149 5 L -119 52 L -99 111 L -81 164 L -73 212 L -87 243 L -105 278 L -151 292 L -185 315 L -171 340 L -205 397 C -266 380 -276 342 -329 320 C -385 291 -419 241 -435 198 C -490 139 -546 100 -725 134 Z",
-  );
-  ctx.fillStyle = "#265e46";
+  // Shallow coastal shelves and a narrow line of surf.
+  stroke(mainland, 83, "#2dcdb333");
+  stroke(mainland, 48, "#2cc9b44a");
+  stroke(mainland, 23, "#73ebce70");
+  stroke(mainland, 8, "#c9f3cfb0");
+
+  const inland = ctx.createLinearGradient(-480, -300, 0, 310);
+  inland.addColorStop(0, "#194d46");
+  inland.addColorStop(0.5, "#2c7457");
+  inland.addColorStop(1, "#1e5947");
+  ctx.fillStyle = inland;
   ctx.fill(mainland);
   ctx.save();
   ctx.clip(mainland);
-  const inland = ctx.createLinearGradient(-490, -400, -180, 280);
-  inland.addColorStop(0, "#4d8b58");
-  inland.addColorStop(0.6, "#377c52");
-  inland.addColorStop(1, "#205b48");
-  ctx.fillStyle = inland;
-  ctx.fillRect(-725, -725, 850, 1450);
-  for (let ridge = 0; ridge < 6; ridge++) {
+  for (let i = 0; i < 14; i++) {
+    const y = -850 + 110 * i;
     ctx.beginPath();
-    ctx.moveTo(-640, -460 + ridge * 120);
-    ctx.bezierCurveTo(
-      -410,
-      -570 + ridge * 140,
-      -445,
-      -125 + ridge * 100,
-      -145,
-      -105 + ridge * 90,
-    );
-    ctx.lineTo(-100, 660);
-    ctx.lineTo(-740, 660);
-    ctx.fillStyle = [
-      "#4e8c5b",
-      "#408357",
-      "#37764e",
-      "#2f714f",
-      "#3b8055",
-      "#28694d",
-    ][ridge];
+    ctx.moveTo(-730, y);
+    ctx.bezierCurveTo(-280, y - 200, -350, y + 210, -90, y + 60);
+    ctx.quadraticCurveTo(75, y - 70, 400, y + 100);
+    ctx.lineTo(400, y + 170);
+    ctx.bezierCurveTo(-50, y - 15, -130, y + 350, -730, y + 60);
+    ctx.fillStyle = i % 2 ? "#0a41402b" : "#87ae6317";
     ctx.fill();
   }
+  stroke(rivers, 2.8, "#73c4b075");
   ctx.restore();
 
-  const vietnam = new Path2D(
-    "M -246 -405 C -223 -422 -194 -424 -170 -415 L -141 -384 L -92 -368 L -55 -335 C -61 -313 -85 -309 -92 -292 L -80 -260 C -86 -244 -88 -230 -83 -220 L -44 -170 L -26 -105 C -21 -77 1 -54 12 -30 L 35 40 C 42 62 33 77 35 96 L 60 150 C 72 176 60 199 51 213 L 17 260 L -20 284 L -51 316 L -97 345 L -127 380 C -145 402 -180 414 -205 397 C -206 380 -190 369 -190 360 L -171 340 L -185 315 L -151 292 L -105 278 L -87 243 L -73 212 L -81 164 L -99 111 L -119 52 L -149 5 L -165 -46 L -175 -110 L -182 -162 L -211 -191 L -243 -209 L -252 -244 L -282 -258 L -308 -290 L -336 -320 L -319 -351 L -276 -363 L -268 -390 Z",
-  );
-  ctx.strokeStyle = "#58c8b152";
-  ctx.lineWidth = 28;
-  ctx.stroke(vietnam);
-  ctx.strokeStyle = "#7ad5ba60";
-  ctx.lineWidth = 13;
-  ctx.stroke(vietnam);
-  ctx.shadowColor = "#062e36";
-  ctx.shadowBlur = 20;
-  ctx.shadowOffsetX = 6;
-  ctx.shadowOffsetY = 12;
-  const land = ctx.createLinearGradient(-280, -370, 30, 340);
-  land.addColorStop(0, "#8fc77c");
-  land.addColorStop(0.4, "#59a56a");
-  land.addColorStop(0.76, "#80b973");
-  land.addColorStop(1, "#b5d78f");
+  // Raised land, inlaid gold border and a bright cream coast.
+  ctx.save();
+  ctx.shadowColor = "#001c2b9e";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 8;
+  ctx.fillStyle = "#245833";
+  ctx.fill(vietnam);
+  ctx.restore();
+  stroke(vietnam, 8, "#0b574f");
+  stroke(vietnam, 5.2, "#ffe197");
+  const land = ctx.createLinearGradient(0, -505, 20, 415);
+  land.addColorStop(0, "#66af5b");
+  land.addColorStop(0.17, "#98d16a");
+  land.addColorStop(0.32, "#7ac363");
+  land.addColorStop(0.6, "#53b06a");
+  land.addColorStop(0.85, "#a9d664");
+  land.addColorStop(1, "#f2d875");
   ctx.fillStyle = land;
   ctx.fill(vietnam);
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetX = ctx.shadowOffsetY = 0;
 
   ctx.save();
   ctx.clip(vietnam);
-  for (let ridge = 0; ridge < 7; ridge++) {
+  // Relief and rivers stay inside the coastline even on the narrow central strip.
+  stroke(vietnam, 18, "#e5f3892e");
+  stroke(vietnam, 8, "#ffe68d4f");
+  for (let i = 0; i < 10; i++) {
+    const y = i * 98 - 536;
     ctx.beginPath();
-    ctx.moveTo(-355, -355 + ridge * 120);
-    ctx.bezierCurveTo(
-      -260,
-      -465 + ridge * 120,
-      -155,
-      -210 + ridge * 90,
-      85,
-      -195 + ridge * 120,
-    );
-    ctx.lineTo(110, -142 + ridge * 120);
-    ctx.bezierCurveTo(
-      -150,
-      -160 + ridge * 100,
-      -255,
-      -365 + ridge * 120,
-      -365,
-      -285 + ridge * 120,
-    );
-    ctx.closePath();
-    ctx.fillStyle = ridge % 2 === 0 ? "#326e4547" : "#d5e8a42e";
+    ctx.moveTo(-230, y);
+    ctx.bezierCurveTo(-115, y - 157, 15, y + 142, 145, y + 3);
+    ctx.lineTo(145, y + 64);
+    ctx.bezierCurveTo(0, y + 220, -50, y - 74, -230, y + 54);
+    ctx.fillStyle = "#14664f26";
     ctx.fill();
   }
-  ctx.strokeStyle = "#d6e1a545";
-  ctx.lineWidth = 1.4;
-  for (let contour = 0; contour < 12; contour++) {
-    ctx.beginPath();
-    ctx.ellipse(
-      -220 + contour * 7,
-      -315 + contour * 67,
-      82,
-      28,
-      0.6,
-      0,
-      Math.PI * 2,
-    );
-    ctx.stroke();
-  }
-  // Red River and the fan of distributaries through the Mekong delta.
-  ctx.strokeStyle = "#96d6b7";
-  ctx.lineWidth = 3;
-  ctx.stroke(
-    new Path2D("M -283 -365 Q -240 -320 -177 -307 Q -137 -291 -100 -258"),
-  );
-  ctx.lineWidth = 2.5;
-  ctx.stroke(
-    new Path2D(
-      "M -165 276 Q -151 317 -131 343 L -152 388 M -151 317 Q -113 329 -112 365 M -165 301 Q -182 339 -179 382 M -147 332 L -130 379",
-    ),
-  );
+  stroke(rivers, 3.4, "#4da89a");
+  stroke(rivers, 1.6, "#aef0c9");
   ctx.restore();
-  ctx.strokeStyle = "#e1d493";
-  ctx.lineWidth = 2.2;
-  ctx.stroke(vietnam);
+  stroke(vietnam, 1.65, "#fff4ae");
 
-  function mountain(x: number, y: number, size: number) {
+  function mountain(x: number, y: number, radius: number) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.beginPath();
-    ctx.moveTo(-size, size * 0.52);
-    ctx.quadraticCurveTo(-size * 0.4, -size * 0.12, 0, -size);
-    ctx.quadraticCurveTo(size * 0.22, -size * 0.3, size, size * 0.52);
-    ctx.closePath();
-    ctx.fillStyle = "#255e44";
-    ctx.fill();
-    ctx.fillStyle = "#77aa6c";
-    ctx.fill(
-      new Path2D(
-        `M 0 ${-size} L ${size} ${size * 0.52} L ${size * 0.05} ${size * 0.14} Z`,
-      ),
-    );
-    ctx.fillStyle = "#e0ead0";
-    ctx.fill(
-      new Path2D(
-        `M 0 ${-size} L ${size * 0.26} ${-size * 0.32} L ${size * 0.04} ${-size * 0.45} L ${-size * 0.16} ${-size * 0.27} Z`,
-      ),
-    );
+    ctx.scale(radius, radius);
+    ctx.fillStyle = "#175d49";
+    ctx.fill(new Path2D("M-1 .52 0 -1 1 .52Z"));
+    ctx.fillStyle = "#84af54";
+    ctx.fill(new Path2D("M-1 .52 0 -1 .12 .23Z"));
+    ctx.fillStyle = "#fdf4cc";
+    ctx.fill(new Path2D("M-.39 -.4 0 -1 .37 -.43 .04 -.59 -.15 -.4Z"));
     ctx.restore();
   }
-  [
-    [-275, -326, 19],
-    [-251, -349, 22],
-    [-224, -359, 18],
-    [-208, -334, 15],
-    [-171, -207, 15],
-    [-145, -178, 17],
-    [-121, -91, 15],
-    [-76, 69, 15],
-    [-55, 139, 17],
-    [-405, -245, 23],
-    [-385, -216, 19],
-    [-376, -70, 22],
-    [-321, 80, 23],
-  ].forEach(([x, y, size]) => mountain(x, y, size));
 
-  function pine(x: number, y: number, size: number) {
-    ctx.strokeStyle = "#f0d98e";
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x, y + size);
-    ctx.stroke();
-    ctx.fillStyle = "#245e43";
-    ctx.beginPath();
-    ctx.moveTo(x, y - size);
-    ctx.lineTo(x + size * 0.55, y + size * 0.6);
-    ctx.lineTo(x - size * 0.55, y + size * 0.6);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#d9e7bb";
-    ctx.beginPath();
-    ctx.moveTo(x, y - size);
-    ctx.lineTo(x + size * 0.18, y - size * 0.4);
-    ctx.lineTo(x - size * 0.2, y - size * 0.32);
-    ctx.fill();
+  // Keep the main mountain chains west of the coastal plain.
+  for (const [lon, lat, r] of [
+    [103.01, 22.18, 12],
+    [103.28, 22.03, 15],
+    [103.72, 22.31, 19],
+    [104.03, 22.05, 13],
+    [104.76, 22.35, 11],
+    [105.03, 22.62, 13],
+    [105.42, 22.46, 10],
+    [107.72, 14.76, 11],
+    [107.94, 14.52, 14],
+    [108.25, 14.25, 10],
+    [108.1, 12.74, 12],
+    [108.39, 12.53, 10],
+    [101, 19.9, 20],
+    [101.5, 19.57, 14],
+    [101.98, 19.7, 18],
+    [103, 18.3, 13],
+    [103.34, 18.15, 16],
+    [97.3, 14.7, 16],
+    [97.72, 14.5, 20],
+    [98.2, 14.44, 13],
+    [110, 19.4, 12],
+    [109.69, 19.23, 16],
+  ]) {
+    const [x, y] = project(lon, lat);
+    mountain(x, y, r);
   }
-  [
-    [-284, -303],
-    [-258, -286],
-    [-217, -286],
-    [-189, -223],
-    [-159, -139],
-    [-120, -28],
-    [-84, 111],
-    [-34, 201],
-    [-67, 249],
-    [-367, -171],
-    [-352, -146],
-    [-332, 44],
-    [-316, 211],
-  ].forEach(([x, y], index) => pine(x, y, 11 + (index % 3) * 2));
-
-  ctx.save();
-  ctx.strokeStyle = "#ffdb87";
-  ctx.lineWidth = 2.5;
-  ctx.setLineDash([3, 10]);
-  ctx.stroke(
-    new Path2D(
-      "M -188 -310 C -175 -255 -114 -206 -113 -132 S -72 -28 -49 44 S 22 191 -37 242 S -90 290 -151 349",
-    ),
-  );
-  ctx.restore();
 
   function label(
     text: string,
     x: number,
     y: number,
     size: number,
-    color = "#f0e4b9",
+    color = "#fff9d8",
     italic = false,
   ) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.scale(1, 1.24);
-    ctx.font = `${italic ? "italic " : ""}${italic ? 700 : 800} ${size}px ${italic ? '"Lora Variable"' : '"Nunito Sans Variable"'}, serif`;
+    ctx.scale(1, 1.36);
+    ctx.font = italic
+      ? `italic 700 ${size}px "Lora Variable",serif`
+      : `950 ${size}px "Nunito Sans Variable",sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.shadowColor = "#104a48";
-    ctx.shadowBlur = 5;
+    ctx.strokeStyle = "#053345ba";
+    ctx.lineWidth = 4;
+    ctx.strokeText(text, 0, 0);
     ctx.fillStyle = color;
     ctx.fillText(text, 0, 0);
     ctx.restore();
   }
+
   function destination(
-    x: number,
-    y: number,
+    lon: number,
+    lat: number,
     name: string,
     labelX: number,
     labelY: number,
+    capital = false,
   ) {
-    const glow = ctx.createRadialGradient(x, y, 1, x, y, 18);
-    glow.addColorStop(0, "#fff1b5c4");
-    glow.addColorStop(1, "#ffcf5000");
-    ctx.fillStyle = glow;
-    ctx.fillRect(x - 18, y - 18, 36, 36);
-    ctx.strokeStyle = "#f9df97";
-    ctx.lineWidth = 1.6;
+    const [x, y] = project(lon, lat);
     ctx.beginPath();
-    ctx.arc(x, y, 7, 0, Math.PI * 2);
+    ctx.moveTo(x, y);
+    ctx.lineTo(labelX, labelY);
+    ctx.strokeStyle = "#ffe9a4";
+    ctx.lineWidth = 1.9;
     ctx.stroke();
-    ctx.fillStyle = "#ffe8a0";
     ctx.beginPath();
-    ctx.arc(x, y, 3.3, 0, Math.PI * 2);
+    ctx.arc(x, y, capital ? 11 : 7, 0, Math.PI * 2);
+    ctx.fillStyle = capital ? "#d03930" : "#ffb431";
     ctx.fill();
-    label(name, labelX, labelY, 18);
-  }
-  destination(-188, -310, "Hà Nội", -128, -337);
-  destination(-113, -132, "Huế", -175, -131);
-  destination(-76, -44, "Đà Nẵng", -191, -45);
-  destination(-4, 193, "Đà Lạt", 96, 218);
-  destination(-93, 297, "Sài Gòn", -218, 286);
-  destination(-151, 349, "Cần Thơ", -274, 358);
-
-  // Pearl-like island groups sit within the same illustrated sea as the mainland.
-  function islandGroup(x: number, y: number, count: number) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.strokeStyle = "#77cdb05e";
-    ctx.lineWidth = 1.3;
-    ctx.setLineDash([2, 7]);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 55, 38, -0.3, 0, Math.PI * 2);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#fff4cb";
     ctx.stroke();
-    ctx.setLineDash([]);
-    for (let index = 0; index < count; index++) {
-      const angle = index * 2.399;
-      const radius = 8 + Math.sqrt(index) * 11;
-      const islandX = Math.cos(angle) * radius;
-      const islandY = Math.sin(angle) * radius * 0.65;
-      ctx.fillStyle = "#64b89b5e";
+    if (capital) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = "#fff294";
+      ctx.fill(new Path2D("M0-8 2-2 8-2 3 1 5 7 0 3-5 7-3 1-8-2-2-2Z"));
+      ctx.restore();
+    }
+    label(name, labelX, labelY, capital ? 29 : 23);
+  }
+  destination(105.848, 21.035, "Hà Nội", 119, -433, true);
+  destination(107.58, 16.47, "Huế", -64, -116);
+  destination(108.25, 16.06, "Đà Nẵng", -50, -34);
+  destination(109.17, 12.25, "Nha Trang", 207, 154);
+  destination(106.703, 10.762, "TP. HCM", 130, 287);
+  destination(105.77, 10.05, "Cần Thơ", -133, 354);
+  label("Phú Quốc", -205, 295, 19);
+
+  // Island markers are enlarged at game scale. Their centers are geographic.
+  function islets(points: number[][]) {
+    for (const [lon, lat] of points) {
+      const [x, y] = project(lon, lat);
       ctx.beginPath();
-      ctx.ellipse(islandX, islandY, 9, 5, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(x, y, 9, 6, -0.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#65e1cf8c";
       ctx.fill();
-      ctx.fillStyle = "#e4d399";
       ctx.beginPath();
-      ctx.ellipse(islandX, islandY, 4.5, 2.3, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(x, y, 5, 3.3, -0.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffe697";
       ctx.fill();
     }
-    ctx.restore();
   }
-  islandGroup(205, -128, 7);
-  islandGroup(248, 187, 10);
-  islandGroup(-248, 282, 3);
-  label("Hoàng Sa", 235, -200, 28);
-  label("Trường Sa", 278, 258, 28);
-  label("Biển Đông", 306, -12, 39, "#c0dfca", true);
-  label("Phú Quốc", -331, 280, 16, "#dbd7a6");
+  islets([
+    [111.2, 15.78],
+    [111.76, 16.05],
+    [111.6, 16.53],
+    [112.73, 16.66],
+    [112.33, 16.83],
+    [112.34, 16.93],
+  ]);
+  islets([
+    [115.37, 10.24],
+    [114.38, 9.69],
+    [114.03, 10.02],
+    [114.47, 10.37],
+    [115.82, 10.73],
+    [114.28, 11.05],
+    [115.02, 11.11],
+  ]);
+  label("Hoàng Sa", 254, -166, 28);
+  label("Trường Sa", 282, 210, 28);
+  label("Biển Đông", 343, 20, 41, "#e8f7ec", true);
 
   function boat(x: number, y: number, size: number, direction: number) {
     ctx.save();
@@ -360,16 +279,16 @@ export function drawVietnamMap(ctx: CanvasRenderingContext2D): void {
     ctx.fill(new Path2D("M 5 -34 L 21 -6 L 5 -6 Z"));
     ctx.restore();
   }
-  boat(240, -315, 0.85, 1);
-  boat(405, 106, 0.7, -1);
-  boat(-291, 419, 0.6, 1);
+  boat(285, -305, 0.86, 1);
+  boat(456, 140, 0.84, -1);
+  boat(-253, 393, 0.65, 1);
 
   // Soft cloud banks and delicate sea hatching finish the travel-poster print.
   [
-    [-31, -460, 1],
-    [-399, -42, 0.7],
-    [88, 394, 0.8],
-    [392, -138, 0.55],
+    [-29, -568, 0.78],
+    [-390, -213, 0.76],
+    [163, 393, 0.69],
+    [452, -138, 0.64],
   ].forEach(([x, y, scale]) => {
     ctx.save();
     ctx.translate(x, y);

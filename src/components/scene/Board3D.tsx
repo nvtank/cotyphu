@@ -508,12 +508,11 @@ function BoardTile({
 }) {
   const texture = useMemo(() => tileTexture(index), [index]);
   useEffect(() => () => texture.dispose(), [texture]);
+  // The two far edges and their shared festival corner face the map.
+  const outward = ((Math.floor(index / 8) + 1) * Math.PI) / 2;
+  const yaw = index > 8 && index < 24 ? outward + Math.PI : outward;
   return (
-    <group
-      position={boardPosition(index)}
-      // Tile texture bottoms point outward. Corner artwork turns another 45° on the canvas.
-      rotation={[0, ((Math.floor(index / 8) + 1) * Math.PI) / 2, 0]}
-    >
+    <group position={boardPosition(index)} rotation={[0, yaw, 0]}>
       <RoundedBox
         args={[1.24, 0.12, 1.24]}
         radius={0.045}
@@ -569,12 +568,12 @@ export function Board3D({
     ctx.drawImage(map, 0, 0);
     ctx.translate(512, 512);
     ctx.rotate(-Math.PI / 4);
-    ctx.translate(0, 465);
+    ctx.translate(0, 509);
     ctx.fillStyle = "#092f36";
     ctx.strokeStyle = "#eacb79";
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(-151, -61, 302, 122, 27);
+    ctx.roundRect(-138, -59, 276, 118, 27);
     ctx.fill();
     ctx.stroke();
     ctx.textAlign = "center";
@@ -691,7 +690,7 @@ export function Board3D({
         <cylinderGeometry args={[0.76, 0.8, 0.035, 40]} />
         <meshStandardMaterial color="#f7f4dc" roughness={0.9} />
       </mesh>
-      <ChristmasTree position={[-2.65, 0.42, 2.3]} scale={1.03} />
+      <ChristmasTree position={[-2.65, 0.42, 2.3]} scale={0.81} />
       <Gift position={[-3.25, 0.35, 2.3]} scale={0.7} />
       <Gift position={[-2.02, 0.35, 2.3]} color="#e2bd66" scale={0.56} />
       <PerimeterCable />
