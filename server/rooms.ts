@@ -383,10 +383,6 @@ export function attachRooms(server: Server): void {
         }
         const character = (message.character ??
           player.character) as CharacterId;
-        if (occupied(room, character, player.id)) {
-          error(socket, "Nhân vật này đã có người chọn.");
-          return;
-        }
         if (
           message.accessory !== undefined &&
           !accessories.includes(message.accessory as Accessory)

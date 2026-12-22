@@ -269,7 +269,7 @@ export function ChibiCharacters({
   getPosition?: (index: number) => [number, number, number];
   moving?: boolean;
   activePlayer?: number;
-  reaction?: { playerId: number | string; emoji: string } | null;
+  reaction?: { playerId: number | string; emoji: string; key: number } | null;
 }) {
   return (
     <group>
@@ -281,9 +281,7 @@ export function ChibiCharacters({
             getPosition={getPosition}
             active={index === activePlayer}
             moving={moving && index === activePlayer}
-            reaction={
-              reaction?.playerId === player.id ? reaction.emoji : undefined
-            }
+            reaction={reaction?.playerId === player.id ? reaction : undefined}
             index={index}
           />
         ),
@@ -303,7 +301,7 @@ function MovingCharacter({
   getPosition: (index: number) => [number, number, number];
   active: boolean;
   moving: boolean;
-  reaction?: string;
+  reaction?: { emoji: string; key: number };
   index: number;
 }) {
   const group = useRef<THREE.Group>(null);
@@ -355,15 +353,14 @@ function MovingCharacter({
       )}
       {moving && <FootSnow />}
       {reaction && (
-        <Html center position={[0, 2, 0]}>
-          <div
-            style={{
-              fontSize: 35,
-              pointerEvents: "none",
-              filter: "drop-shadow(0 3px 5px #8aa)",
-            }}
-          >
-            {reaction}
+        <Html
+          key={reaction.key}
+          center
+          position={[0, 1.85, 0]}
+          style={{ pointerEvents: "none" }}
+        >
+          <div className="floating-reaction" aria-hidden="true">
+            {reaction.emoji}
           </div>
         </Html>
       )}

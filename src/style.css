@@ -1130,3 +1130,35 @@ svg {
   font-size: 10px;
   font-weight: 800;
 }
+
+.floating-reaction {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: #fffcf0;
+  border: 1px solid #ead29b;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px #214c4340;
+  font-size: 28px;
+  animation: reaction-lift 1.85s ease-out both;
+}
+
+@keyframes reaction-lift {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.55);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-22px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-65px) scale(0.85);
+  }
+}

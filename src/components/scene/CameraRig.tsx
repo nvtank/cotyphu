@@ -502,7 +502,11 @@ export function CameraRig({
           MIN_POLAR,
           MAX_POLAR,
         );
-        const fit = Math.max(1.07, 0.98 / (size.width / size.height));
+        const aspect = size.width / size.height;
+        const fit =
+          size.width < 560
+            ? Math.max(1.07, 1.19 / aspect)
+            : Math.max(1.09, 0.96 / aspect);
         const radius =
           INITIAL_RADIUS * currentZoom.current * fit + breathRadius;
         const sinPolar = Math.sin(polar);

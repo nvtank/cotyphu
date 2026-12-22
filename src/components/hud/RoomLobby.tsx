@@ -261,10 +261,6 @@ export function RoomLobby({ room, selfId, send, inviteCode }: RoomLobbyProps) {
                   aria-label={characterNames[character]}
                   title={characterNames[character]}
                   aria-pressed={self.character === character}
-                  disabled={room.players.some(
-                    (player) =>
-                      player.id !== selfId && player.character === character,
-                  )}
                   className={self.character === character ? "selected" : ""}
                   onClick={() => send({ type: "profile", character })}
                 >

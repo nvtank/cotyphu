@@ -472,12 +472,6 @@ export function attachSharedRooms(server: Server, storage: RoomStorage): void {
             ACCESSORIES.includes(accessory),
           "Tên, nhân vật hoặc phụ kiện không hợp lệ.",
         );
-        requireCondition(
-          !room.players.some(
-            (player) => player.id !== seat.id && player.character === character,
-          ),
-          "Nhân vật này đã có người chọn.",
-        );
         Object.assign(seat, { name, character, accessory, ready: false });
         return;
       }
