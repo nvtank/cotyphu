@@ -29,7 +29,10 @@ export class BlobRoomStorage implements RoomStorage {
     const result = await get(url ? url.toString() : path, {
       access: "private",
       useCache: false,
-      headers: { "Cache-Control": "no-cache, no-store" },
+      headers: {
+        "Cache-Control": "no-cache, no-store",
+        "Accept-Encoding": "identity",
+      },
       abortSignal: AbortSignal.timeout(10000),
     });
     if (!result || result.statusCode !== 200 || !result.stream) return null;

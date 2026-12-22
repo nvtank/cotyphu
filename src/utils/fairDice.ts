@@ -1,9 +1,11 @@
 /** Rejection sampling keeps all six outcomes equally likely. */
 export function fairDie(): number {
   const value = new Uint32Array(1);
+  const browserOrServerCrypto =
+    typeof window === "undefined" ? globalThis.crypto : window.crypto;
   const limit = 0x100000000 - (0x100000000 % 6);
   do {
-    globalThis.crypto.getRandomValues(value);
+    browserOrServerCrypto.getRandomValues(value);
   } while (value[0] >= limit);
   return (value[0] % 6) + 1;
 }
