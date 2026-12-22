@@ -80,8 +80,6 @@ export const BOARD: Tile[] = [
     "Landmark có khiên bảo vệ",
   ),
 ];
-export const board = BOARD;
-export const vietnamBoard = BOARD;
 export function positionForTile(index: number): [number, number, number] {
   const i = ((index % 32) + 32) % 32;
   const side = Math.floor(i / 8);
@@ -93,8 +91,13 @@ export function positionForTile(index: number): [number, number, number] {
   if (side === 2) return [-r, 0, -r + t * step];
   return [-r + t * step, 0, r];
 }
-export const tilePosition = positionForTile;
 export const formatMoney = (value: number) =>
   `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(value)}K`;
 
-export const getTilePosition = positionForTile;
+export const BUILDING_NAMES = [
+  "Đất trống",
+  "Nhà gỗ",
+  "Biệt thự",
+  "Khách sạn",
+  "Landmark",
+] as const;

@@ -41,17 +41,17 @@ export function GameScene({
         </div>
       }
     >
-      <ambientLight intensity={1.1} color="#e7f6ff" />
-      <hemisphereLight color="#f4fbff" groundColor="#5a897c" intensity={1.3} />
+      <ambientLight intensity={0.49} color="#a4c8fa" />
+      <hemisphereLight color="#d1e8ff" groundColor="#17473f" intensity={0.83} />
       <directionalLight
-        position={[3, 14, 7]}
-        color="#fff2d9"
-        intensity={2.25}
+        position={[-7, 14, -4]}
+        color="#bfdafa"
+        intensity={1.65}
       />
       <directionalLight
-        position={[-10, 8, -5]}
-        color="#c2e9ff"
-        intensity={0.95}
+        position={[8, 5, 10]}
+        color="#ffd196"
+        intensity={1.18}
       />
       <Suspense fallback={null}>
         <CameraRig
@@ -71,13 +71,13 @@ export function GameScene({
         />
         <ContactShadows
           position={[0, -0.69, 0]}
-          opacity={0.39}
+          opacity={0.64}
           scale={22}
           blur={2.7}
           far={2.4}
           resolution={256}
           frames={1}
-          color="#376478"
+          color="#030a1b"
         />
         <Buildings3D players={game.players} properties={game.properties} />
         <CashStacks players={game.players} />
@@ -97,9 +97,9 @@ export function GameScene({
         <EffectComposer multisampling={0}>
           <Bloom
             mipmapBlur
-            luminanceThreshold={1.75}
+            luminanceThreshold={1.17}
             luminanceSmoothing={0.55}
-            intensity={0.65}
+            intensity={0.62}
           />
         </EffectComposer>
       </Suspense>

@@ -1,6 +1,6 @@
 import { create, type StateCreator } from "zustand";
 import { createStore } from "zustand/vanilla";
-import { BOARD } from "../data/vietnamBoard.js";
+import { BOARD, BUILDING_NAMES } from "../data/vietnamBoard.js";
 import { rollFairDice, fairDie, type DiceLogEntry } from "../utils/fairDice.js";
 export type CharacterId = "santa" | "penguin" | "bear" | "reindeer";
 export type Phase =
@@ -453,7 +453,7 @@ export const gameStateCreator: StateCreator<GameState> = (set, get) => {
                 ? [
                     {
                       id: "upgrade",
-                      label: `Nâng cấp ${property.level + 1} · ${cost === 0 ? "Miễn phí" : `${cost}K`}`,
+                      label: `${BUILDING_NAMES[property.level + 1]} · ${cost === 0 ? "Miễn phí" : `${cost}K`}`,
                     },
                   ]
                 : []),

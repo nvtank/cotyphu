@@ -46,104 +46,6 @@ svg {
   grid-template-rows: 70px minmax(0, 1fr) 62px;
   isolation: isolate;
 }
-.site-header,
-.site-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 clamp(16px, 3vw, 48px);
-  z-index: 5;
-  position: relative;
-  background: #fafaf3;
-}
-.site-header {
-  border-bottom: 1px solid #aec7b966;
-}
-.site-footer {
-  border-top: 1px solid #cbdacf;
-  background: #f5f8ee;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  color: var(--pine);
-}
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: #173f31;
-  color: #f7d985;
-  position: relative;
-  box-shadow: inset 0 0 0 1px #fff2;
-}
-.brand-mark svg + svg {
-  position: absolute;
-  right: 6px;
-  top: 6px;
-  color: #fff3c6;
-}
-.brand strong {
-  display: block;
-  font:
-    700 24px/1.02 Georgia,
-    serif;
-  letter-spacing: -0.045em;
-}
-.brand-3d {
-  font: 750 11px/1 system-ui;
-  color: #b22b39;
-  letter-spacing: 0;
-}
-.brand small {
-  display: block;
-  margin-top: 5px;
-  font-size: 9px;
-  font-weight: 850;
-  letter-spacing: 0.15em;
-  color: #6c7b63;
-}
-.header-actions,
-.footer-tools,
-.match-info,
-.match-info span,
-.footer-fund {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.header-actions {
-  gap: 8px;
-}
-.header-actions button,
-.tool-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border: 1px solid #bed2c6;
-  border-radius: 11px;
-  background: #fffdf8;
-  color: var(--pine);
-  font-size: 13px;
-  font-weight: 750;
-  padding: 0 13px;
-  height: 39px;
-  white-space: nowrap;
-}
-.header-actions .new-game {
-  background: #163e2f;
-  color: #fff8e5;
-  border-color: #163e2f;
-}
-.header-actions button:hover,
-.tool-button:hover {
-  filter: brightness(0.94);
-}
 .arena {
   position: relative;
   overflow: hidden;
@@ -375,45 +277,6 @@ svg {
 .cash-fly.positive {
   color: #15724c;
 }
-.reactions {
-  position: absolute;
-  right: clamp(12px, 2.6vw, 44px);
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 3;
-  background: #fffdf4ef;
-  border: 1px solid #fff;
-  border-radius: 20px;
-  padding: 5px;
-  box-shadow: 0 7px 20px #315b6224;
-}
-.reactions button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 35px;
-  height: 32px;
-  border: 0;
-  background: transparent;
-  border-radius: 11px;
-}
-.reactions button:hover {
-  background: #e6f1e7;
-  transform: scale(1.09);
-}
-.reactions .reaction-toggle {
-  color: #315b4d;
-  gap: 2px;
-}
-.reaction-list {
-  overflow: hidden;
-}
-.reaction-list button {
-  font-size: 18px;
-}
-.chevron-open {
-  transform: rotate(180deg);
-}
 .turn-controls {
   position: absolute;
   z-index: 3;
@@ -489,45 +352,6 @@ svg {
 }
 .turn-controls:has(.roll-controls) {
   bottom: clamp(22px, 3.55vh, 35px);
-}
-.site-footer {
-  gap: 12px;
-}
-.match-info,
-.footer-fund {
-  color: #4c675c;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.match-info i {
-  height: 16px;
-  width: 1px;
-  background: #d1ded5;
-}
-.footer-fund svg {
-  color: #277354;
-}
-.footer-fund strong {
-  color: #1c4634;
-}
-.footer-tools {
-  gap: 6px;
-}
-.tool-button {
-  width: 38px;
-  height: 35px;
-  padding: 0;
-}
-.tool-button.log-tool {
-  width: auto;
-  padding: 0 9px;
-}
-.tool-button.is-active {
-  background: #e3efe5;
-}
-.tool-button span {
-  font-size: 11px;
 }
 .tile-inspector,
 .action-card {
@@ -867,11 +691,6 @@ svg {
   color: #bb283b;
   background: #fbe1df;
 }
-.online-button {
-  background: #f5eecc !important;
-  border-color: #e3c477 !important;
-  color: #295247 !important;
-}
 .connection-note {
   margin: 0 0 10px;
   color: #875627;
@@ -895,33 +714,6 @@ svg {
 @media (max-width: 780px) {
   .app {
     grid-template-rows: 58px minmax(0, 1fr) 52px;
-  }
-  .site-header,
-  .site-footer {
-    padding: 0 11px;
-  }
-  .header-actions button {
-    padding: 0 7px;
-    font-size: 11px;
-    height: 33px;
-    gap: 4px;
-  }
-  .header-actions svg {
-    width: 14px;
-  }
-  .brand {
-    gap: 6px;
-  }
-  .brand-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-  }
-  .brand strong {
-    font-size: 18px;
-  }
-  .brand small {
-    font-size: 7px;
   }
   .arena-heading {
     top: 9px;
@@ -968,39 +760,6 @@ svg {
   .turn-controls {
     max-width: calc(100% - 30px);
   }
-  .match-info,
-  .footer-fund {
-    font-size: 10px;
-    gap: 5px;
-  }
-  .match-info span {
-    gap: 3px;
-  }
-  .footer-fund span,
-  .tool-button.log-tool span {
-    display: none;
-  }
-  .tool-button {
-    width: 30px;
-    height: 31px;
-  }
-  .tool-button.log-tool {
-    padding: 0;
-    width: 30px;
-  }
-  .tool-button svg {
-    width: 15px;
-  }
-  .footer-tools {
-    gap: 4px;
-  }
-  .reactions {
-    right: 8px;
-  }
-  .reactions button {
-    width: 28px;
-    height: 29px;
-  }
   .field-tip {
     display: none;
   }
@@ -1025,11 +784,6 @@ svg {
   .turn-controls:has(.roll-controls) {
     bottom: 12px;
   }
-  .header-help span,
-  .match-info > span:first-child,
-  .match-info i {
-    display: none;
-  }
   .roll-button {
     min-width: 177px;
     padding: 8px 13px;
@@ -1039,9 +793,6 @@ svg {
   }
   .action-card {
     min-width: min(280px, calc(100vw - 22px));
-  }
-  .footer-fund {
-    margin-left: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {

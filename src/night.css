@@ -1,0 +1,328 @@
+.app {
+  display: block;
+  height: 100svh;
+  background: #061b23;
+}
+.arena {
+  height: 100%;
+  min-height: 100%;
+  background: radial-gradient(
+    ellipse at 47% 58%,
+    #1a4b5a 0%,
+    #102f40 44%,
+    #091d30 73%,
+    #071525 100%
+  );
+}
+.arena::after {
+  border-color: #a9d7ed35;
+}
+.sky-glow {
+  background:
+    radial-gradient(ellipse at 50% 78%, #33646b4c, transparent 46%),
+    radial-gradient(ellipse at 54% 8%, #b8def52c, transparent 29%),
+    radial-gradient(ellipse at 14% 37%, #6c96cd18, transparent 26%),
+    linear-gradient(0deg, #03172143, transparent 28%);
+}
+.sky-glow::before,
+.sky-glow::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #c9e9ffbb;
+  opacity: 0.65;
+  box-shadow:
+    11vw 19vh #cad9f7,
+    21vw 29vh #e7ead7,
+    31vw 12vh #c4e7f4,
+    39vw 34vh #e0eeff,
+    52vw 17vh #e8ecce,
+    63vw 27vh #c4e7f4,
+    69vw 13vh #ebedd2,
+    77vw 46vh #c9eafa,
+    82vw 28vh #ddeff3,
+    89vw 18vh #f4edd5,
+    9vw 66vh #e6efde,
+    21vw 78vh #bbd9f4,
+    30vw 55vh #cbe1ff,
+    67vw 80vh #edf3e8,
+    78vw 86vh #cadcff,
+    91vw 69vh #e1e7d3;
+}
+.sky-glow::after {
+  transform: translate(4vw, 9vh) rotate(3deg);
+  opacity: 0.32;
+}
+.arena-heading {
+  color: #fff4d9;
+  text-shadow: 0 2px 22px #010916a0;
+}
+.arena-heading h1 {
+  color: #fff4d9;
+}
+.arena-heading h1 em {
+  color: #f26b78;
+}
+.arena-heading .stage-topline {
+  color: #bdcfcb;
+}
+.arena-heading .stage-topline svg {
+  color: #e9ce85;
+}
+.arena-heading .stage-topline > span {
+  background: #ead08c9a;
+}
+.hero-mark {
+  color: #f5d382;
+  border-color: #cfa66278;
+  background: #c19a5133;
+  box-shadow:
+    0 0 0 5px #cda65a1a,
+    0 0 24px #f5ca673b;
+}
+.arena-heading:has(.hero-mark) {
+  top: 26px;
+}
+.field-tip {
+  color: #c9ddd5;
+}
+.player-card {
+  --level: 60px;
+}
+.player-2,
+.player-3 {
+  bottom: var(--level);
+}
+.player-0,
+.player-1 {
+  top: var(--level);
+}
+.online-status {
+  top: 148px;
+}
+.game-menu {
+  position: absolute;
+  top: 20px;
+  right: clamp(15px, 2.7vw, 48px);
+  z-index: 8;
+}
+.menu-trigger {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 36px;
+  border: 1px solid #d4d8b273;
+  border-radius: 11px;
+  color: #f8e3a9;
+  background: #173342ec;
+  box-shadow: 0 5px 15px #010d19a8;
+}
+.menu-trigger:hover,
+.menu-trigger[aria-expanded="true"] {
+  background: #294b52;
+}
+.game-menu-options {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  width: 211px;
+  padding: 8px;
+  background: #fffbeb;
+  color: #143d34;
+  border: 1px solid #e5d7aa;
+  border-radius: 16px;
+  box-shadow: 0 17px 48px #000b17a6;
+}
+.game-menu-options > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  padding: 9px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 720;
+  border-radius: 8px;
+  text-align: left;
+}
+.game-menu-options > button:hover,
+.menu-reactions button:hover {
+  background: #e6eddb;
+}
+.menu-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 7px 5px 10px;
+  border-bottom: 1px solid #e5dfc6;
+  margin-bottom: 4px;
+  color: #577161;
+  font-size: 10px;
+  font-weight: 700;
+}
+.menu-summary > span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.menu-summary > span:last-child {
+  color: #78622b;
+}
+.menu-reactions {
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid #e5dfc6;
+  margin-top: 4px;
+  padding-top: 6px;
+}
+.menu-reactions button {
+  width: 34px;
+  min-height: 31px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 18px;
+}
+.arena > .chat-panel {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  right: clamp(15px, 2.7vw, 48px);
+  width: clamp(188px, 18vw, 270px);
+  z-index: 5;
+  min-height: 220px;
+  background: #102e3a;
+  border-color: #b4cad641;
+  color: #e9eee8;
+  grid-template-rows: auto 1fr auto auto;
+  box-shadow: 0 13px 32px #000b187d;
+}
+.arena > .chat-panel header,
+.arena > .chat-panel form {
+  justify-content: flex-start;
+  background: #183d46;
+  padding: 8px 10px;
+}
+.arena > .chat-panel header svg,
+.arena > .chat-panel .plain-icon {
+  color: #ead28b;
+}
+.arena > .chat-panel header strong {
+  font-size: 14px;
+}
+.arena > .chat-panel header small,
+.arena > .chat-panel .chat-empty {
+  color: #b8cac8;
+}
+.arena > .chat-panel .chat-message {
+  color: #f6f5e9;
+  background: #204352;
+}
+.arena > .chat-panel input {
+  color: #fff6df;
+  background: #102c37;
+  border-color: #91b5bc4e;
+}
+.arena > .chat-panel input::placeholder {
+  color: #9bb4b7;
+}
+.arena > .chat-panel .chat-status {
+  color: #ffc1ba;
+}
+.arena > .chat-panel .plain-icon:hover {
+  background: #385d61;
+}
+.arena > .chat-panel .recording {
+  background: #8b3441;
+  color: #fff9d8;
+}
+.arena > .chat-panel .chat-messages {
+  min-height: 105px;
+  max-height: 210px;
+}
+@media (max-width: 1050px) and (min-width: 781px) {
+  .scene-host {
+    right: 8%;
+  }
+}
+@media (max-width: 780px) {
+  .game-menu {
+    right: 13px;
+    top: 12px;
+  }
+  .arena-heading:has(.hero-mark) {
+    top: 31px;
+  }
+  .player-card {
+    --level: 108px;
+  }
+  .player-2,
+  .player-3 {
+    bottom: 142px;
+  }
+  .arena > .chat-panel {
+    top: auto;
+    bottom: 15px;
+    right: 13px;
+    transform: none;
+    min-height: auto;
+    width: min(46vw, 245px);
+  }
+  .arena > .chat-panel .chat-messages {
+    min-height: 38px;
+    max-height: 65px;
+    padding: 4px 8px;
+  }
+  .arena > .chat-panel header,
+  .arena > .chat-panel form {
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .arena > .chat-panel header strong {
+    font-size: 11px;
+  }
+  .arena > .chat-panel header small {
+    display: none;
+  }
+  .arena > .chat-panel input {
+    font-size: 11px;
+  }
+  .arena > .chat-panel .plain-icon {
+    min-width: 24px;
+  }
+  .arena > .chat-panel form svg {
+    width: 14px;
+  }
+  .turn-controls:has(.action-card) {
+    bottom: 132px;
+  }
+  .turn-controls:has(.roll-controls) {
+    bottom: 15px;
+    left: 13px;
+    transform: none;
+    width: min(44vw, 245px);
+    max-width: none;
+  }
+  .roll-controls {
+    width: 100%;
+    min-width: 0;
+  }
+  .roll-button {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 3px;
+    font-size: 10px;
+  }
+  .roll-button svg {
+    width: 17px;
+  }
+  .field-tip {
+    display: none;
+  }
+}

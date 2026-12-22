@@ -15,81 +15,6 @@
   min-height: 700px;
   background: #dbeae7;
 }
-.site-header {
-  background: linear-gradient(110deg, #123d31, #1d5040 65%, #12392f);
-  border-bottom: 1px solid #c8b178;
-  box-shadow: 0 4px 20px #0d39251c;
-  padding-inline: clamp(20px, 3.4vw, 60px);
-}
-.site-header:after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  height: 1px;
-  background: #e3cb8d24;
-  pointer-events: none;
-}
-.brand {
-  gap: 13px;
-  color: #fff6dc;
-}
-.brand-mark {
-  width: 47px;
-  height: 47px;
-  border-radius: 50%;
-  color: #f0d596;
-  background: #ffffff07;
-  box-shadow: inset 0 0 0 1px #ddc38b7a;
-}
-.brand strong {
-  font-size: 27px;
-  letter-spacing: -0.055em;
-  font-weight: 600;
-}
-.brand-3d {
-  font-size: 10px;
-  color: #f2cf8d;
-  vertical-align: top;
-  position: relative;
-  top: 5px;
-  left: 3px;
-}
-.brand small {
-  color: #c0d4bc;
-  font-size: 8px;
-  letter-spacing: 0.23em;
-  margin-top: 7px;
-  font-weight: 600;
-}
-.header-actions {
-  gap: 10px;
-}
-.header-actions button {
-  height: 39px;
-  border-radius: 8px;
-  background: #ffffff06;
-  color: #f9f1dd;
-  border: 1px solid #d3debf37;
-  font-size: 12px;
-  padding-inline: 15px;
-  font-weight: 600;
-}
-.header-actions .new-game {
-  color: #173e31;
-  background: #f6edce;
-  border-color: #f6edce;
-  box-shadow: 0 2px 7px #041d241a;
-}
-.header-actions .online-button {
-  background: #254f3b !important;
-  color: #f2d89a !important;
-  border-color: #ae985c99 !important;
-}
-.header-actions button:hover {
-  filter: brightness(1.12);
-}
 .arena {
   background: radial-gradient(
     ellipse at 50% 33%,
@@ -280,29 +205,6 @@
 .player-out {
   opacity: 0.48;
   filter: saturate(0.25);
-}
-.reactions {
-  right: clamp(26px, 3.4vw, 60px);
-  border-radius: 24px;
-  border: 1px solid #fff6;
-  background: #fffdf2e8;
-  box-shadow: 0 5px 25px #23474b20;
-  padding: 6px;
-  backdrop-filter: blur(14px);
-}
-.reactions button {
-  width: 33px;
-  height: 35px;
-  border-radius: 50%;
-}
-.reactions .reaction-toggle {
-  color: #698064;
-}
-.reaction-list button {
-  font-size: 18px;
-}
-.reactions button:hover {
-  background: #e1eadb;
 }
 .turn-controls,
 .turn-controls:has(.roll-controls) {
@@ -497,74 +399,11 @@
   font-size: 11px;
   line-height: 1.5;
 }
-.site-footer {
-  background: linear-gradient(110deg, #123a2f, #194534);
-  color: #e7edce;
-  border-top: 1px solid #c5ac6d;
-  padding-inline: clamp(20px, 3.4vw, 60px);
-  box-shadow: 0 -3px 20px #20472f10;
-}
-.match-info,
-.footer-fund {
-  color: #c7d4bd;
-  font-size: 11px;
-  font-weight: 500;
-  gap: 12px;
-}
-.match-info i {
-  background: #b9c8a731;
-}
-.match-info > span {
-  gap: 7px;
-}
 .live-dot {
   background: #bed590;
   width: 5px;
   height: 5px;
   box-shadow: 0 0 0 3px #c9d69612;
-}
-.footer-fund {
-  gap: 9px;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #ffffff06;
-  border: 1px solid #bace9b26;
-  border-radius: 8px;
-  padding: 8px 13px;
-}
-.footer-fund svg {
-  color: #c0d6a0;
-  width: 16px;
-}
-.footer-fund strong {
-  color: #efd290;
-  font-size: 13px;
-  font-weight: 650;
-}
-.footer-tools {
-  gap: 7px;
-}
-.tool-button {
-  background: #ffffff04;
-  border: 1px solid #b8d09b36;
-  color: #d8e2c6;
-  border-radius: 8px;
-  width: 34px;
-  height: 34px;
-}
-.tool-button.log-tool {
-  padding-inline: 10px;
-}
-.tool-button span {
-  font-size: 10px;
-}
-.tool-button:hover,
-.tool-button.is-active {
-  background: #ffffff16;
-}
-.tool-button svg {
-  width: 16px;
 }
 .modal-shade {
   background: #092f2ad1;
@@ -770,11 +609,6 @@
 .chat-panel header strong {
   font-size: 12px;
 }
-.chat-panel .tool-button {
-  color: #3c6547;
-  background: #fffaf0;
-  border-color: #cfdbbd;
-}
 .chat-message {
   background: #edf1e2;
   color: #3f5f40;
@@ -822,10 +656,6 @@
   .app {
     grid-template-rows: 72px minmax(0, 1fr) 59px;
   }
-  .site-header,
-  .site-footer {
-    padding-inline: 23px;
-  }
   .player-card {
     --edge: 25px;
     --level: 28px;
@@ -855,21 +685,6 @@
   .arena-heading p {
     font-size: 9px;
   }
-  .brand strong {
-    font-size: 24px;
-  }
-  .brand-mark {
-    width: 41px;
-    height: 41px;
-  }
-  .brand small {
-    font-size: 7px;
-  }
-  .header-actions button {
-    font-size: 11px;
-    padding-inline: 11px;
-    height: 36px;
-  }
   .turn-controls,
   .turn-controls:has(.roll-controls) {
     max-width: calc(100% - 410px);
@@ -881,63 +696,11 @@
     min-width: 197px;
     font-size: 11px;
   }
-  .reactions {
-    right: 26px;
-  }
-  .footer-fund {
-    position: static;
-    transform: none;
-    padding: 7px 10px;
-  }
-  .footer-fund span {
-    font-size: 10px;
-  }
-  .match-info {
-    gap: 8px;
-  }
-  .match-info > span {
-    gap: 4px;
-  }
 }
 @media (max-width: 780px) {
   .app {
     grid-template-rows: 65px minmax(0, 1fr) 54px;
     min-height: 660px;
-  }
-  .site-header,
-  .site-footer {
-    padding-inline: 16px;
-  }
-  .header-actions {
-    gap: 6px;
-  }
-  .header-actions button {
-    height: 34px;
-    padding-inline: 9px;
-    font-size: 10px;
-    border-radius: 7px;
-    gap: 5px;
-  }
-  .brand {
-    gap: 8px;
-  }
-  .brand strong {
-    font-size: 21px;
-  }
-  .brand-mark {
-    width: 37px;
-    height: 37px;
-  }
-  .brand-mark > svg:first-child {
-    width: 22px;
-  }
-  .brand small {
-    font-size: 6px;
-    letter-spacing: 0.18em;
-  }
-  .brand-3d {
-    font-size: 8px;
-    top: 3px;
   }
   .arena:before {
     inset: 9px;
@@ -1011,17 +774,6 @@
     height: 5px;
     box-shadow: 0 0 0 3px #c9aa5a22;
   }
-  .reactions {
-    right: 19px;
-    padding: 4px;
-  }
-  .reactions button {
-    width: 29px;
-    height: 31px;
-  }
-  .reaction-list button {
-    font-size: 17px;
-  }
   .turn-controls,
   .turn-controls:has(.roll-controls) {
     bottom: 24px;
@@ -1040,33 +792,6 @@
   .turn-badge {
     font-size: 9px;
     padding-bottom: 9px;
-  }
-  .footer-fund {
-    gap: 6px;
-    padding: 6px 8px;
-  }
-  .footer-fund span {
-    display: none;
-  }
-  .footer-fund strong {
-    font-size: 11px;
-  }
-  .match-info {
-    font-size: 9px;
-  }
-  .footer-tools {
-    gap: 5px;
-  }
-  .tool-button {
-    width: 30px;
-    height: 31px;
-  }
-  .tool-button.log-tool {
-    width: 30px;
-    padding: 0;
-  }
-  .tool-button.log-tool span {
-    display: none;
   }
   .tile-inspector {
     left: 19px;
@@ -1098,55 +823,6 @@
   .app {
     grid-template-rows: 62px minmax(0, 1fr) 54px;
     min-height: 660px;
-  }
-  .site-header,
-  .site-footer {
-    padding-inline: 12px;
-  }
-  .brand strong {
-    font-size: 19px;
-  }
-  .brand small {
-    font-size: 5px;
-    letter-spacing: 0.18em;
-  }
-  .brand-mark {
-    height: 33px;
-    width: 33px;
-  }
-  .brand {
-    gap: 7px;
-  }
-  .brand-3d {
-    font-size: 7px;
-  }
-  .header-actions {
-    gap: 5px;
-  }
-  .header-actions button {
-    height: 32px;
-    padding-inline: 8px;
-    font-size: 9px;
-    gap: 4px;
-  }
-  .header-actions button svg {
-    width: 13px;
-  }
-  .header-help span {
-    display: none;
-  }
-  .header-help {
-    width: 30px;
-    padding: 0 !important;
-  }
-  .header-actions .new-game {
-    font-size: 0;
-    gap: 0;
-    width: 30px;
-    padding: 0;
-  }
-  .header-actions .new-game svg {
-    width: 16px;
   }
   .arena:before {
     inset: 7px;
@@ -1226,19 +902,6 @@
   .assets svg {
     width: 9px;
   }
-  .reactions {
-    right: 13px;
-    top: 48%;
-    padding: 3px;
-    opacity: 0.96;
-  }
-  .reactions button {
-    height: 28px;
-    width: 27px;
-  }
-  .reaction-list button {
-    font-size: 16px;
-  }
   .turn-controls,
   .turn-controls:has(.roll-controls) {
     bottom: 21px;
@@ -1275,39 +938,6 @@
   }
   .field-tip {
     display: none;
-  }
-  .match-info {
-    gap: 5px;
-    font-size: 9px;
-  }
-  .match-info > span:first-child,
-  .match-info i {
-    display: none;
-  }
-  .footer-fund {
-    margin-left: auto;
-    margin-right: auto;
-    gap: 5px;
-    padding: 6px 8px;
-  }
-  .footer-fund strong {
-    font-size: 10px;
-  }
-  .footer-fund svg {
-    width: 13px;
-  }
-  .footer-tools {
-    gap: 4px;
-  }
-  .tool-button {
-    width: 29px;
-    height: 30px;
-  }
-  .tool-button.log-tool {
-    width: 29px;
-  }
-  .tool-button svg {
-    width: 14px;
   }
   .action-card {
     min-width: min(310px, calc(100vw - 36px));
@@ -1392,23 +1022,6 @@
   }
 }
 @media (max-width: 370px) {
-  .brand small {
-    display: none;
-  }
-  .brand strong {
-    font-size: 18px;
-  }
-  .brand-mark {
-    width: 29px;
-    height: 29px;
-  }
-  .header-actions button {
-    padding-inline: 6px;
-    font-size: 8px;
-  }
-  .header-actions {
-    gap: 4px;
-  }
   .player-card {
     width: 126px;
     padding: 9px;
@@ -1432,12 +1045,6 @@
   }
   .arena-heading h1 {
     font-size: 29px;
-  }
-  .footer-fund {
-    padding: 5px 6px;
-  }
-  .footer-fund svg {
-    display: none;
   }
 }
 @media (max-height: 760px) and (min-width: 781px) {
@@ -1475,26 +1082,9 @@
   .roll-button {
     padding: 10px 18px;
   }
-  .brand-mark {
-    height: 39px;
-    width: 39px;
-  }
-  .brand strong {
-    font-size: 24px;
-  }
-  .header-actions button {
-    height: 35px;
-  }
-  .site-footer .tool-button {
-    height: 31px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .arena-heading {
-    transition: none;
-  }
-  .header-actions button,
-  .tool-button {
     transition: none;
   }
 }

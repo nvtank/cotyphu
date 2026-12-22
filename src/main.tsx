@@ -4,3 +4,4 @@ import "./style.css";
 import "./redesign.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
+import "./night.css";

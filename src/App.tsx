@@ -4,16 +4,15 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   BookOpen,
-  ChevronDown,
   CircleHelp,
   Coins,
+  Ellipsis,
   Dices,
   Gift,
   House,
   MapPin,
   Plus,
   RotateCcw,
-  SmilePlus,
   Snowflake,
   Sparkles,
   TreePine,
@@ -24,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BOARD, formatMoney } from "./data/vietnamBoard";
+import { BOARD, BUILDING_NAMES, formatMoney } from "./data/vietnamBoard";
 import {
   chooseBotAction,
   rentFor,
@@ -280,7 +279,26 @@ export default function App() {
   const reducedMotion = !!useReducedMotion();
   const [panel, setPanel] = useState<Panel>(inviteCode ? "online" : null);
   const [sound, setSound] = useState(false);
-  const [showReactions, setShowReactions] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuArea = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    function dismiss(event: PointerEvent | KeyboardEvent) {
+      if (
+        event instanceof KeyboardEvent
+          ? event.key === "Escape"
+          : !menuArea.current?.contains(event.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+    window.addEventListener("pointerdown", dismiss);
+    window.addEventListener("keydown", dismiss);
+    return () => {
+      window.removeEventListener("pointerdown", dismiss);
+      window.removeEventListener("keydown", dismiss);
+    };
+  }, [menuOpen]);
   const [selected, setSelected] = useState<number | null>(null);
   const [resetKey, setResetKey] = useState(0);
   const [gameKey, setGameKey] = useState(0);
@@ -404,6 +422,11 @@ export default function App() {
     setGameKey((key) => key + 1);
     setResetKey((key) => key + 1);
   }
+  function openMenuPanel(next: Panel) {
+    setMenuOpen(false);
+    setPanel(next);
+  }
+
   function toggleSound() {
     setHolidayAudio(!sound);
     setSound(!sound);
@@ -434,45 +457,6 @@ export default function App() {
         : `Lượt của ${turnName === "Bạn" ? "bạn" : turnName}`;
   return (
     <div className="app">
-      <header className="site-header">
-        <a
-          className="brand"
-          href="./"
-          aria-label="Cờ Tỷ Phú Giáng Sinh Việt Nam"
-        >
-          <span className="brand-mark">
-            <TreePine size={24} />
-            <Sparkles size={10} />
-          </span>
-          <span>
-            <strong>
-              Cờ Tỷ Phú<span className="brand-3d"> 3D</span>
-            </strong>
-            <small>GIÁNG SINH VIỆT NAM</small>
-          </span>
-        </a>
-        <div className="header-actions">
-          <button className="header-help" onClick={() => setPanel("help")}>
-            <CircleHelp size={17} /> <span>Cách chơi</span>
-          </button>
-          <button
-            className="online-button"
-            onClick={() => {
-              setOnlineEnabled(true);
-              setPanel("online");
-            }}
-          >
-            <Users size={17} />
-            <span>Sảnh online</span>
-          </button>
-          {!onlineGame && (
-            <button className="new-game" onClick={() => setPanel("setup")}>
-              <Plus size={19} /> <span>Ván mới</span>
-            </button>
-          )}
-        </div>
-      </header>
-
       <main className="arena" aria-label="Ván chơi cờ tỷ phú">
         <div className="sky-glow" />
         <div className="scene-host">
@@ -531,46 +515,101 @@ export default function App() {
             amount={assetCount(person.id)}
           />
         ))}
-        <aside className="reactions" aria-label="Biểu cảm">
+        <div className="game-menu" ref={menuArea}>
           <button
-            className="reaction-toggle"
-            onClick={() => setShowReactions((value) => !value)}
-            title="Biểu cảm"
-            aria-expanded={showReactions}
-            aria-label="Biểu cảm"
+            className="menu-trigger"
+            aria-label="Tùy chọn"
+            aria-expanded={menuOpen}
+            aria-controls="game-menu-options"
+            title="Tùy chọn"
+            onClick={() => setMenuOpen((value) => !value)}
           >
-            <SmilePlus size={19} />
-            <ChevronDown
-              size={12}
-              className={showReactions ? "chevron-open" : ""}
-            />
+            <Ellipsis size={25} />
           </button>
           <AnimatePresence>
-            {showReactions && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                className="reaction-list"
+            {menuOpen && (
+              <motion.nav
+                id="game-menu-options"
+                className="game-menu-options"
+                aria-label="Tùy chọn ván chơi"
+                initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -5 }}
               >
-                {reactions.map(([emoji, name]) => (
-                  <button
-                    key={emoji}
-                    title={name}
-                    aria-label={name}
-                    onClick={() =>
-                      onlineGame
-                        ? online.send({ type: "reaction", emoji })
-                        : localGame.react(emoji)
-                    }
-                  >
-                    {emoji}
+                <div className="menu-summary">
+                  <span>
+                    <Users size={14} /> {game.players.length} người · Vòng{" "}
+                    {game.round}
+                  </span>
+                  <span>
+                    <TreePine size={15} /> Quỹ{" "}
+                    <strong>{formatMoney(game.fund)}</strong>
+                  </span>
+                </div>
+                <button
+                  onClick={() => {
+                    setOnlineEnabled(true);
+                    setPanel("online");
+                    setMenuOpen(false);
+                  }}
+                >
+                  <Users size={17} /> Sảnh online
+                </button>
+                {!onlineGame && (
+                  <button onClick={() => openMenuPanel("setup")}>
+                    <Plus size={17} /> Ván mới
                   </button>
-                ))}
-              </motion.div>
+                )}
+                <button onClick={() => openMenuPanel("help")}>
+                  <CircleHelp size={17} /> Cách chơi
+                </button>
+                <button
+                  onClick={() => openMenuPanel("log")}
+                  aria-label="Lịch sử Xúc Xắc"
+                >
+                  <BookOpen size={17} /> Lịch sử xúc xắc
+                </button>
+                <button
+                  onClick={() => {
+                    setResetKey((key) => key + 1);
+                    setMenuOpen(false);
+                  }}
+                >
+                  <RotateCcw size={17} /> Reset góc nhìn
+                </button>
+                <button onClick={toggleSound}>
+                  {sound ? <Volume2 size={17} /> : <VolumeX size={17} />}{" "}
+                  {sound ? "Tắt âm thanh" : "Bật âm thanh"}
+                </button>
+                <div className="menu-reactions" aria-label="Biểu cảm">
+                  {reactions.map(([emoji, name]) => (
+                    <button
+                      key={emoji}
+                      title={name}
+                      aria-label={name}
+                      onClick={() => {
+                        if (onlineGame)
+                          online.send({ type: "reaction", emoji });
+                        else localGame.react(emoji);
+                        setMenuOpen(false);
+                      }}
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              </motion.nav>
             )}
           </AnimatePresence>
-        </aside>
+        </div>
+        <Chat
+          key={gameKey}
+          author={
+            onlineName ?? (player?.isBot ? "Bạn" : (player?.name ?? "Bạn"))
+          }
+          onlineMessages={online.room ? online.messages : undefined}
+          sendOnline={online.room ? online.send : undefined}
+        />
         <AnimatePresence>
           {selection && (
             <motion.aside
@@ -601,7 +640,9 @@ export default function App() {
                 <span>
                   <House size={14} />{" "}
                   {game.players.find((p) => p.id === property.ownerId)?.name} ·
-                  Cấp {property.level}
+                  {selection.type === "resort"
+                    ? "Khu nghỉ dưỡng"
+                    : BUILDING_NAMES[property.level]}
                 </span>
               )}
               {selection.perk && <p>{selection.perk}</p>}
@@ -747,57 +788,6 @@ export default function App() {
           <RotateCcw size={13} /> Kéo để xoay bàn cờ
         </div>
       </main>
-
-      <footer className="site-footer">
-        <div className="match-info">
-          <span>
-            <Users size={16} /> {game.players.length} người chơi
-          </span>
-          <i />
-          <span>
-            <span className="live-dot" /> Vòng {game.round}
-          </span>
-        </div>
-        <div className="footer-fund">
-          <TreePine size={17} /> <span>Quỹ Cây Thông</span>{" "}
-          <strong>{formatMoney(game.fund)}</strong>
-        </div>
-        <div className="footer-tools">
-          <Chat
-            key={gameKey}
-            author={
-              onlineName ?? (player?.isBot ? "Bạn" : (player?.name ?? "Bạn"))
-            }
-            onlineMessages={online.room ? online.messages : undefined}
-            sendOnline={online.room ? online.send : undefined}
-          />
-          <button
-            className="tool-button log-tool"
-            onClick={() => setPanel("log")}
-            aria-label="Lịch sử Xúc Xắc"
-            title="Lịch sử Xúc Xắc"
-          >
-            <BookOpen size={18} />
-            <span>Fair Log</span>
-          </button>
-          <button
-            className="tool-button"
-            onClick={() => setResetKey((key) => key + 1)}
-            aria-label="Reset góc nhìn"
-            title="Reset góc nhìn"
-          >
-            <RotateCcw size={18} />
-          </button>
-          <button
-            className="tool-button"
-            onClick={toggleSound}
-            aria-label={sound ? "Tắt âm thanh" : "Bật âm thanh"}
-            title={sound ? "Tắt âm thanh" : "Bật âm thanh"}
-          >
-            {sound ? <Volume2 size={19} /> : <VolumeX size={19} />}
-          </button>
-        </div>
-      </footer>
 
       <AnimatePresence>
         {panel === "online" && (

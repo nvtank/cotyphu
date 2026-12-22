@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
 import type { RoomStorage, SharedRoom } from "./distributedRooms.js";
 
@@ -15,15 +16,25 @@ interface AudioDocument {
 
 /** Private, strongly consistent reads paired with ETag-conditional writes. */
 export class BlobRoomStorage implements RoomStorage {
+  private readonly urls = new Map<string, string>();
+  private readSequence = 0;
+
   private async read(
     path: string,
   ): Promise<{ text: string; etag: string } | null> {
-    const result = await get(path, {
+    const knownUrl = this.urls.get(path);
+    const url = knownUrl && new URL(knownUrl);
+    if (url)
+      url.searchParams.set("snapshot", `${Date.now()}-${this.readSequence++}`);
+    const result = await get(url ? url.toString() : path, {
       access: "private",
       useCache: false,
+      headers: { "Cache-Control": "no-cache, no-store" },
       abortSignal: AbortSignal.timeout(10000),
     });
     if (!result || result.statusCode !== 200 || !result.stream) return null;
+    if (this.urls.size >= 512) this.urls.clear();
+    this.urls.set(path, result.blob.url);
     return {
       text: await new Response(result.stream).text(),
       etag: result.blob.etag,
@@ -65,7 +76,7 @@ export class BlobRoomStorage implements RoomStorage {
     mutate: (room: SharedRoom) => void,
   ): Promise<SharedRoom> {
     const path = this.roomPath(code);
-    for (let attempt = 0; attempt < 8; attempt++) {
+    for (let attempt = 0; attempt < 14; attempt++) {
       const current = await this.read(path);
       if (!current)
         throw new Error("Không tìm thấy phòng. Kiểm tra lại mã mời.");
@@ -98,6 +109,7 @@ export class BlobRoomStorage implements RoomStorage {
         return room;
       } catch (error) {
         if (!(error instanceof BlobPreconditionFailedError)) throw error;
+        await sleep(Math.min(450, 22 * 1.6 ** attempt) + Math.random() * 35);
       }
     }
     throw new Error("Phòng đang cập nhật. Vui lòng thử lại thao tác.");

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { MessageCircle, Mic, Send, Square, X } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { MessageCircle, Mic, Send, Square } from "lucide-react";
 
 export type ChatMessage = { author: string; text?: string; audio?: string };
 export function Chat({
@@ -12,7 +11,6 @@ export function Chat({
   onlineMessages?: ChatMessage[];
   sendOnline?: (message: Record<string, unknown>) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [localMessages, setMessages] = useState<ChatMessage[]>([]);
   const messages = onlineMessages ?? localMessages;
   const [draft, setDraft] = useState("");
@@ -33,7 +31,7 @@ export function Chat({
   }, []);
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "nearest" });
-  }, [messages, open]);
+  }, [messages]);
 
   async function toggleMic() {
     if (recorder.current?.state === "recording") {
@@ -113,88 +111,60 @@ export function Chat({
   }
 
   return (
-    <>
-      <button
-        className={open ? "tool-button is-active" : "tool-button"}
-        onClick={() => setOpen(!open)}
-        aria-label="Trò chuyện"
-        aria-expanded={open}
-        title="Trò chuyện"
-      >
-        <MessageCircle size={19} />
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.aside
-            className="chat-panel"
-            initial={{ opacity: 0, y: 12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.97 }}
-          >
-            <header>
-              <div>
-                <strong>Trò chuyện</strong>
-                <small>
-                  {sendOnline ? "Phòng bạn bè" : "Ván chơi trên máy này"}
-                </small>
-              </div>
-              <button
-                className="plain-icon"
-                aria-label="Đóng chat"
-                onClick={() => setOpen(false)}
-              >
-                <X size={20} />
-              </button>
-            </header>
-            <div className="chat-messages" aria-live="polite">
-              {messages.length === 0 && (
-                <p className="chat-empty">Gửi lời chúc cho bàn chơi 🎄</p>
-              )}
-              {messages.map((message, index) => (
-                <div className="chat-message" key={index}>
-                  <b>{message.author}</b>
-                  {message.text && <p>{message.text}</p>}
-                  {message.audio && (
-                    <audio controls src={message.audio} preload="metadata" />
-                  )}
-                </div>
-              ))}
-              <div ref={bottom} />
-            </div>
-            {(error || recording) && (
-              <p className="chat-status" role="status">
-                {error || "Đang ghi âm · tối đa 30 giây"}
-              </p>
-            )}
-            <form onSubmit={send}>
-              <button
-                type="button"
-                className={recording ? "plain-icon recording" : "plain-icon"}
-                aria-label={recording ? "Dừng và gửi ghi âm" : "Bật mic"}
-                disabled={requesting}
-                onClick={() => void toggleMic()}
-              >
-                {recording ? <Square size={17} /> : <Mic size={18} />}
-              </button>
-              <input
-                aria-label="Tin nhắn"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder="Nhắn gì đó…"
-                maxLength={400}
-              />
-              <button
-                type="submit"
-                className="plain-icon"
-                aria-label="Gửi tin nhắn"
-                disabled={!draft.trim()}
-              >
-                <Send size={18} />
-              </button>
-            </form>
-          </motion.aside>
+    <aside className="chat-panel" aria-label="Trò chuyện">
+      <header>
+        <MessageCircle size={17} aria-hidden="true" />
+        <div>
+          <strong>Trò chuyện</strong>
+          <small>{sendOnline ? "Phòng bạn bè" : "Ván chơi trên máy này"}</small>
+        </div>
+      </header>
+      <div className="chat-messages" aria-live="polite">
+        {messages.length === 0 && (
+          <p className="chat-empty">Gửi lời chúc cho bàn chơi 🎄</p>
         )}
-      </AnimatePresence>
-    </>
+        {messages.map((message, index) => (
+          <div className="chat-message" key={index}>
+            <b>{message.author}</b>
+            {message.text && <p>{message.text}</p>}
+            {message.audio && (
+              <audio controls src={message.audio} preload="metadata" />
+            )}
+          </div>
+        ))}
+        <div ref={bottom} />
+      </div>
+      {(error || recording) && (
+        <p className="chat-status" role="status">
+          {error || "Đang ghi âm · tối đa 30 giây"}
+        </p>
+      )}
+      <form onSubmit={send}>
+        <button
+          type="button"
+          className={recording ? "plain-icon recording" : "plain-icon"}
+          aria-label={recording ? "Dừng và gửi ghi âm" : "Bật mic"}
+          disabled={requesting}
+          onClick={() => void toggleMic()}
+        >
+          {recording ? <Square size={17} /> : <Mic size={18} />}
+        </button>
+        <input
+          aria-label="Tin nhắn"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Nhắn gì đó…"
+          maxLength={400}
+        />
+        <button
+          type="submit"
+          className="plain-icon"
+          aria-label="Gửi tin nhắn"
+          disabled={!draft.trim()}
+        >
+          <Send size={18} />
+        </button>
+      </form>
+    </aside>
   );
 }

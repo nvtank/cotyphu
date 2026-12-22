@@ -10,7 +10,6 @@ export function fairDie(): number {
 export function rollFairDice(): [number, number] {
   return [fairDie(), fairDie()];
 }
-export const rollDice = rollFairDice;
 export interface DiceLogEntry {
   turn: number;
   playerId: number;

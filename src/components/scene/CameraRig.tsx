@@ -26,6 +26,13 @@ const MAX_ZOOM = 1.38;
 const MAX_PAN = 3.6;
 const DRAG_THRESHOLD_PX = 4;
 
+function overviewScale(width: number, height: number) {
+  const aspect = Math.max(1, width) / Math.max(1, height);
+  return width < 560
+    ? Math.max(1.07, 1.19 / aspect)
+    : Math.max(1.09, 0.96 / aspect);
+}
+
 function clampFocus(
   focus: [number, number, number],
   out: THREE.Vector3,
@@ -144,14 +151,18 @@ export function CameraRig({
       baseFov.current = camera.fov;
       currentFov.current = camera.fov;
     }
-    currentPos.current.copy(INITIAL_POS);
-    currentLookAt.current.copy(INITIAL_LOOK_AT);
+    const framing = size.width < 560 ? 0.08 : 0.44;
+    currentLookAt.current.set(framing, 0, framing);
+    currentPos.current
+      .copy(INITIAL_POS)
+      .multiplyScalar(overviewScale(size.width, size.height))
+      .add(currentLookAt.current);
     clampFocus(focus, smoothedFocus.current);
     lastRawFocus.current.copy(smoothedFocus.current);
 
-    camera.position.copy(INITIAL_POS);
+    camera.position.copy(currentPos.current);
     camera.up.set(0, 1, 0);
-    camera.lookAt(INITIAL_LOOK_AT);
+    camera.lookAt(currentLookAt.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [camera]);
 
@@ -502,11 +513,7 @@ export function CameraRig({
           MIN_POLAR,
           MAX_POLAR,
         );
-        const aspect = size.width / size.height;
-        const fit =
-          size.width < 560
-            ? Math.max(1.07, 1.19 / aspect)
-            : Math.max(1.09, 0.96 / aspect);
+        const fit = overviewScale(size.width, size.height);
         const radius =
           INITIAL_RADIUS * currentZoom.current * fit + breathRadius;
         const sinPolar = Math.sin(polar);
